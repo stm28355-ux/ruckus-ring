@@ -1,6 +1,6 @@
 // ひと踊り（本番）の決まり。純粋な関数：輪の並びから、1拍ごとに誰が鳴るかと、さわぎを全部計算する。
 // ring：長さ12。空きは null、神さまは { id, g, mask }。画面・巻物・ボット・テストが同じ計算を使う。
-import { GODS, SEATS } from './cast.js';
+import { GODS, SEATS, CHEER } from './cast.js';
 
 export const REST = 2;       // 鳴ったら休む拍
 export const SONG = 64;      // 1曲の長さ（拍）
@@ -65,7 +65,7 @@ export function perform(ring, rule = {}, trace = false) {
       else if (fx === 'bolt') force(i + 6);
       else if (fx === 'dash') { for (let k = 1; k < SEATS; k++) if (seat[at(i + k)]) { force(i + k); if (trace) who[who.length - 1].to = at(i + k); break; } }
       else if (fx === 'grow') src === s ? (s.snd = Math.min(512, s.snd * 2)) : (s.snd = 0);
-      else if (fx === 'cheer') { for (const j of [i - 1, i + 1]) { const q = seat[at(j)]; if (q) st.get(q.id).e++; } }
+      else if (fx === 'cheer') { if (s.n <= CHEER) { for (const j of [i - 1, i + 1]) { const q = seat[at(j)]; if (q) st.get(q.id).e++; } if (trace) who[who.length - 1].gave = 1; } }
       else if (fx === 'leap') leaps.push(i);
       else if (fx === 'luck') nextLuck = true;
       else if (fx === 'gust') gust = !gust;

@@ -2,6 +2,7 @@
 // snd：1回の音　gen：元気（鳴れる回数）　fx：鳴った時にすること（show.js が読む）
 export const SEATS = 12;
 
+export const CHEER = 2; // まいひめが元気を配れる回数（1曲に）。上限がないと、3人の輪が最後まで止まらない
 export const GODS = {
   taiko: { name: 'たいこ坊', snd: 14, gen: 3, does: '大きな音を出す。' },
   fue: { name: 'ふえ童', snd: 7, gen: 5, does: '元気が多くて、長くつづく。' },
@@ -9,7 +10,7 @@ export const GODS = {
   kami: { name: 'かみなり', snd: 12, gen: 3, fx: 'bolt', does: 'まむかいを、つぎの拍に ただで鳴らす。' },
   ino: { name: 'いのしし', snd: 13, gen: 3, fx: 'dash', does: '矢印の先の いちばん近い1人を、つぎの拍に ただで鳴らす。' },
   daru: { name: 'だるま', snd: 2, gen: 4, fx: 'grow', does: '鳴るたびに、自分の音が2倍（512まで）。' },
-  mai: { name: 'まいひめ', snd: 2, gen: 2, fx: 'cheer', does: '両どなりの元気を 1つ増やす。' },
+  mai: { name: 'まいひめ', snd: 2, gen: 2, fx: 'cheer', does: '両どなりの元気を 1つ増やす（1曲に2回まで）。' },
   jizo: { name: 'じぞう', snd: 3, gen: 9, does: '音は小さいが、元気がとても多い。' },
   usa: { name: 'うさぎ', snd: 12, gen: 5, fx: 'leap', does: 'はねて、まむかいの席と入れかわる。' },
   yama: { name: 'やまびこ', snd: 0, gen: 4, fx: 'echo', does: 'ひとつ前の拍の音を、まとめて返す。' },

@@ -8,7 +8,7 @@ import { TEST, SCENE, SCENES, scene, now, loop } from './test.js';
 import { load, save, wipe, loadSettings, saveSettings, loadRecords, saveRecords, addCount, setMax, exportText, importText } from './store.js';
 import { wake, play, setAudio } from './audio.js';
 import { hayashi } from './sounds.js';
-import { st, fit, loadArt, space, partCss, maskCss, part, god, maskArt, num } from './stage.js';
+import { st, fit, onArt, loadArt, space, partCss, maskCss, part, god } from './stage.js';
 import { layout } from './layout.js';
 import * as D from './draw.js';
 import * as fx from './fx.js';
@@ -42,12 +42,12 @@ function forecast(t = s) { const r = G.result(t, true); return { ...r, song: und
 let baseTotal = 0;
 function refresh(jump = false, t = s) {
   const f = forecast(t); if (t === s) { v.up = 0; baseTotal = f.total; v.base = f.beats; v.was = null; } else { v.up = Math.sign(f.total - baseTotal); v.was = v.base; } // was：かえる前の拍（巻物の緑と赤）
-  v.fore = f; if (jump) v.foreShown = f.total; v.song = G.nightOf(s).rule.song ?? 64; v.canDance = G.canDance(s);
+  v.fore = f; v.rings = new Set(f.beats.flatMap((b) => (b.who ?? []).map((w) => w.id))); if (jump) v.foreShown = f.total; v.song = G.nightOf(s).rule.song ?? 64; v.canDance = G.canDance(s);
   v.ropes = s.ropes.map((p) => ({ ...p, met: !p.cut && f.total > 0 && ASKS[p.ask].of(f) >= p.n, now: f.total > 0 ? ASKS[p.ask].of(f) / p.n : 0 }));
   v.rocks = G.nightOf(s).rule.rocks ?? []; v.starts = G.starts(s); v.turnsLeft = G.left(s); v.nightNo = NIGHTS.findIndex((n) => n.id === s.night); v.over = s.over; v.moonAt = Math.min(1, s.turn / 12); dirty = true; fcDom();
 }
 function change(next, what) { if (next === s) return false; const was = v.base; past.push(s); s = next; note('盤', what); refresh(); v.was = was; save(s); return true; }
-const lift = () => { v.up = 0; };
+let fell = false; // 今の手で、さわぎが へった
 
 // ---- 置く・かえる ----
 const lineIds = () => G.shownLine(s).map((c) => c.id), inLine = (id) => lineIds().includes(id), who = (id) => G.find(s, id) ?? s.line.find((c) => c.id === id) ?? null;
@@ -55,22 +55,22 @@ const near = (p) => { let b = null, bd = 1; L.seats.forEach((q, i) => { const d 
 const seatNo = (spot) => (spot === 'bench' ? null : spot);
 const may = (id, spot) => spot !== null && (spot === 'bench' ? !inLine(id) || s.invites > 0 : !G.isRock(s, spot) && (!inLine(id) || s.invites > 0));
 const moved = (id, spot) => (inLine(id) ? G.invite(s, id, seatNo(spot)) : G.place(s, id, seatNo(spot)));
-function drop(id, spot) { const fresh = inLine(id), c = who(id), was = baseTotal; if (!change(moved(id, spot), `${fresh ? 'むかえる' : '置く'}:${c.g}:${spot}`)) return; select({ god: id }); play(fresh ? 'welcome' : 'put', s.turn); const q = spot === 'bench' ? null : L.seats[spot]; if (q) { fx.dots(q.x, q.y, ['#fff2d0', '#e0b890'], 9, { v: 60, up: 26, wide: 30 }); if (fresh) { fx.say(VOICE_WORD[c.g], q.x, q.y - 66, D.COL[c.g][0]); addCount(rec, 'invite'); } } told(id, was); crowNext(); if (spot === 'bench' && fresh) crowSay('席の神さまに 重ねると、入れかわる', 'god'); }
-const told = (id, was) => { const p = pos.get(id), d = v.fore.total - was; rec.seen.move = 1; if (p && d) fx.pop(`${d > 0 ? '+' : '-'}${Math.abs(Math.floor(d)).toLocaleString('en-US')}`, p.hx, p.hy - 74, d > 0 ? 'big' : 'sm', { ms: 900, vy: -16 }); };
+function drop(id, spot) { const fresh = inLine(id), c = who(id), was = baseTotal; if (!change(moved(id, spot), `${fresh ? 'むかえる' : '置く'}:${c.g}:${spot}`)) return; select({ god: id }); play(fresh ? 'welcome' : 'put', s.turn); const q = spot === 'bench' ? null : L.seats[spot]; if (q) { fx.dots(q.x, q.y, ['#fff2d0', '#e0b890'], 9, { v: 60, up: 26, wide: 30 }); if (fresh) { fx.say(VOICE_WORD[c.g], q.x, q.y - 66, D.COL[c.g][0]); addCount(rec, 'invite'); } } told(id, was, q); crowNext(); if (spot === 'bench' && fresh) crowSay('席の神さまに 重ねると、入れかわる', 'god'); }
+const told = (id, was, q) => { const p = pos.get(id), d = v.fore.total - was; rec.seen.move = 1; fell = d < 0 && was > 0; if (p && d) fx.pop(`${d > 0 ? '+' : '-'}${Math.abs(Math.floor(d)).toLocaleString('en-US')}`, q?.x ?? p.hx, (q?.y ?? p.hy) - 74, d > 0 ? 'big' : 'sm', { ms: 900, vy: -16 }); };
 function wearMask(id, m) { const was = G.result(s).total; if (change(G.wear(s, id, m), `お面:${who(id).g}:${m}`)) { rec.seen.mask = 1; play('mask', Object.keys(MASKS).indexOf(m)); const p = pos.get(id); if (p) fx.ring(p.x, p.y - 30, '#fff2b0', 26, 260, 1); told(id, was); renderPanel(); crowNext(); } }
 function undo() { if (!past.length || dance) return; s = past.pop(); note('盤', '戻す'); play('lift'); if (sel?.god && !who(sel.god)) sel = null; refresh(); save(s); renderPanel(); crowNext(); }
 function select(x) { sel = x; news = null; renderPanel(); }
 
 const surface = $('#surface');
-surface.addEventListener('click', (e) => { if (busy()) return; const p = space(e), i = L.seats.findIndex((q, k) => G.isRock(s, k) && Math.abs(p.x - q.x) < 30 && Math.abs(p.y - q.y + 12) < 26); if (i >= 0) crowSay('岩の席には、だれも 立てない', null); });
+surface.addEventListener('click', (e) => { if (busy()) return; const p = space(e), i = L.seats.findIndex((q, k) => G.isRock(s, k) && Math.abs(p.x - q.x) < 30 && Math.abs(p.y - q.y + 12) < 26); if (i >= 0) crowSay('岩の席には、だれも 立てない', null); else if (p.x < 112 && p.y > L.mat.y && !s.bench.length) crowSay('畳は 休み場。輪の神さまを 休ませられる', null); });
 const busy = () => !!dance || !!s?.over || screen !== 'play';
 const placer = makePlacer(surface, {
   space,
-  pick(p) { if (busy()) return null; let b = null; for (const [id, q] of pos) { if (p.x < q.x - 27 || p.x > q.x + 27 || p.y < q.y - 58 || p.y > q.y + 5) continue; if (!b || q.z > b.z) b = { id, x: q.hx, y: q.hy, z: q.z, spot: q.spot }; } return b; },
-  spotAt: (shown) => near({ x: shown.x, y: shown.y }),
+  pick(p) { if (busy()) return null; let b = null; for (const [id, q] of pos) { if (p.x < q.x - 27 || p.x > q.x + 27 || p.y < q.y - 58 || p.y > q.y + 5) continue; const z = q.z + (onArt(who(id)?.g, q.x, q.y, p.x, p.y) ? 1e4 : 0); if (!b || z > b.z) b = { id, x: q.hx, y: q.hy, z, spot: q.spot }; } return b; },
+  spotAt: (shown, p) => near({ x: shown.x, y: shown.y }) ?? near(p), // 足もとか指の、どちらかが席に入れば置ける
   holder: (spot) => (typeof spot === 'number' ? s.ring[spot]?.id ?? null : null),
   can: may, drop,
-  no(id) { play('no'); if (inLine(id) && !s.invites) crowSay('むかえるのは、1回の番に1人。太鼓を打つと、つぎの番', 'drum'); },
+  no(id, spot) { play('no'); if (typeof spot === 'number' && G.isRock(s, spot)) crowSay('岩の席には、だれも 立てない', null); else if (spot === null && s.invites) crowSay('石の席の上で はなすと、そこに立つ', null); else if (inLine(id) && !s.invites) crowSay('むかえるのは、1回の番に1人。太鼓を打つと、つぎの番', 'drum'); },
   tap(id) { if (dance) { dance.rate = 5; return; } if (screen !== 'play' || s.over) return; play('tap'); select(id === null ? null : { god: id }); if (id !== null) note('盤', `見る:${who(id)?.g}`); },
   remove(id) { if (busy() || inLine(id)) return; const on = G.seatOf(s, id) >= 0; if (on) { if (change(G.place(s, id, null), `休む:${who(id).g}`)) { play('put'); renderPanel(); } } else { const e = L.seats.findIndex((_, i) => !s.ring[i] && !G.isRock(s, i)); if (e >= 0) drop(id, e); } },
   change() { const p = placer.plan; if (p?.ok) { if (v.held !== p.spot) { v.held = p.spot; refresh(false, moved(p.id, p.spot)); } } else if (v.held !== undefined) { v.held = undefined; refresh(); } if (p && sel?.god !== p.id) select({ god: p.id }); },
@@ -80,7 +80,7 @@ const placer = makePlacer(surface, {
 const VOICE_WORD = { taiko: 'ドン', fue: 'ピーヒョロ', kappa: 'ポチャ', kami: 'ゴロゴロ', ino: 'ドドド', daru: 'ゴロン', mai: 'シャラン', jizo: 'コツン', usa: 'ピョン', yama: 'ヤッホー', tanu: 'ポンポコ', shishi: 'ガブッ', fuku: 'チャリン', kaze: 'ビュー', neko: 'ニャニャ', binbo: 'チーン', yuki: 'キラッ', oni: 'ドカーン', tori: 'コケコッコー', ryu: 'ゴオー' };
 let endedAt = -1e9, warned = -1; // 踊りの直後の つづけ打ちと、むかえ忘れの1打めは、踊らない（番は戻せないので）
 function doDance() {
-  if (busy() || !G.canDance(s) || performance.now() - endedAt < 600) return;
+  if (busy() || performance.now() - endedAt < 600) return; if (!G.canDance(s)) { play('no'); crowNext(); return; }
   if (s.invites > 0 && G.shownLine(s).length && nextFree() !== 'bench' && warned !== s.turn) { warned = s.turn; play('no'); v.hop = clock; crowSay('まだ 1人 むかえられる。このまま踊るなら、もう1度 太鼓', 'line'); return; }
   sel = null; news = null; past = []; rec.seen.dance = 1; play('start'); v.drumHit = 420; fx.shake(3); note('手番', `踊る:${s.turn + 1}:${v.fore.total}`);
   const before = s; document.body.dataset.busy = ''; $('#undo').hidden = false;
@@ -103,7 +103,7 @@ function beat(b, d) {
 function effect(w, b, p, q, c) {
   const k = w.as && GODS[w.as].fx; if (!k) { if (w.as === 'oni') { fx.shake(9); fx.flashOn('#ff8a5c', 0.4, 200); fx.ring(q.x, q.y, '#ff8a5c', 90, 420); } return; }
   const N = [S(w.seat - 1), S(w.seat + 1)], opp = S(w.seat + 6);
-  if (k === 'wet') for (const n of N) { fx.orb(p, n, '#6cd0ff', 190, 24); fx.dots(n.x, n.y, ['#6cd0ff', '#c8f4ff'], 6, { up: 30, v: 40 }); }
+  if (k === 'cheer' && !w.gave) return; if (k === 'wet') for (const n of N) { fx.orb(p, n, '#6cd0ff', 190, 24); fx.dots(n.x, n.y, ['#6cd0ff', '#c8f4ff'], 6, { up: 30, v: 40 }); }
   else if (k === 'bolt') { fx.bolt({ x: p.x, y: p.y - 24 }, opp); fx.flashOn('#fff8c0', 0.3, 110); fx.dots(opp.x, opp.y, ['#fff07a', '#fff'], 8); }
   else if (k === 'dash' && w.to !== undefined) { const t = S(w.to); for (let i = 0; i < 5; i++) fx.dots(p.x + ((t.x - p.x) * i) / 5, q.y - 2, ['#e8c8a0', '#b8906c'], 3, { up: 16, v: 26 }); fx.orb(p, t, '#ffb06c', 180, 6); }
   else if (k === 'grow') fx.ring(p.x, p.y, '#ff7a6c', 18 + Math.min(40, Math.log2(w.v + 1) * 5), 360, 1);
@@ -157,7 +157,7 @@ function renderPanel() {
   } else if (sel?.rope !== undefined) { const p = s.ropes[sel.rope]; kind = 'rope'; html = `<header>${chip(`i:${p.ask}`)}<b>${ASKS[p.ask].text(p.n.toLocaleString('ja-JP'))}</b></header><p>いまの みこみは ${Math.floor(ASKS[p.ask].of(v.fore)).toLocaleString('ja-JP')}${ASKS[p.ask].unit}</p><p>${p.gift ? `ごほうび　<b>${MASKS[p.gift]?.name ?? GIFTS[p.gift].name}</b>：${giftText(p.gift)}` : 'これで、お日さまが起きる。'}</p>`; }
   else if (news) { kind = 'news'; const g = news.gifts, one = g[g.length - 1]; html = g.length > 2 ? g.slice(-3).map((x) => `<p class="g3">${giftHtml(x)}：${giftText(x)}</p>`).join('') : `<header>${g.map((x) => giftHtml(x)).join('')}<span>${MASKS[one] ? 'の お面を もらった' : 'を もらった'}</span></header>${g.slice(-2).map((x) => `<p>${g.length > 1 ? `${MASKS[x]?.name ?? GIFTS[x].name}：` : ''}${giftText(x)}</p>`).join('')}`; }
   else if (s.turn && s.turn < 3) { kind = 'goal'; html = `<p><b>1度鳴った神さまは、${G.nightOf(s).rule.rest ?? REST}拍 休む。</b></p><p>休んでいる間を、ほかの神さまで つなごう。</p>`; }
-  else if (!s.turn) { kind = 'goal'; html = `<p><b>${GOAL}</b></p><div class="row">${chip('i:sum')}さわぎ ＝ ${chip('i:note')}音 × ${chip('i:kind')}お面の種類 × ${chip('i:beat')}拍</div>`; }
+  else if (!s.turn) { kind = 'goal'; html = `<p><b>${GOAL}</b></p><div class="row">${chip('i:sum')}1拍ごとに ${chip('i:note')}音 × ${chip('i:kind')}そろったお面の種類 × ${chip('i:beat')}何拍め を足す</div>`; }
   else { kind = 'none'; }
   el.dataset.kind = kind; el.innerHTML = html; fcDom();
 }
@@ -174,9 +174,9 @@ function crowNext() {
   if (t.at === 'line') text = s.turn === 0 && ring === 3 ? 'まずは、神さまを1人 ひっぱって、空いた席へ' : s.invites > 1 ? `神さまを、あと${s.invites}人 むかえられる` : '列から、神さまを1人 輪へ むかえよう';
   else if (t.at === 'drum') {
     const hot = v.ropes.filter((p) => p.met).length;
-    if (!rec.seen.dance) text = '太鼓を打つと、踊りが はじまる'; else if (s.masks.length > 1 && !rec.seen.mask) { text = '輪の神さまを押して、お面を かえよう。ちがうお面が そろうと 倍に'; where = 'god'; } else if (!hot && !rec.seen.move && s.turn > 1) { text = '席は、なんどでも かえられる。巻物の数を 見くらべて'; where = 'god'; } else text = hot ? `絵馬が ${hot}まい 光った！　太鼓を打てば 切れる` : '席やお面を かえるか、このまま 太鼓を打つ';
+    if (!rec.seen.dance) text = '太鼓を打つと、踊りが はじまる'; else if (s.masks.length > 1 && !rec.seen.mask) { text = '輪の神さまを押して、お面を かえよう。ちがうお面が そろうと 倍に'; where = 'god'; } else if (!hot && !rec.seen.move && s.turn > 1) { text = '席は、なんどでも かえられる。巻物の数を 見くらべて'; where = 'god'; } else text = hot ? `絵馬が ${hot}まい 光った！　太鼓を打てば 切れる` : fell ? 'さわぎが へった。戻すか、席やお面を かえてみよう' : '席やお面を かえるか、このまま 太鼓を打つ';
   }
-  said = { text, at: where }; place1();
+  said = { text, at: where }; place1(); fell = false;
 }
 function place1() {
   if (!L || !said) return; const b = $('#bubble'); v.crowTo = { x: st.W - 46, y: L.perch }; v.pointAt = said.text ? said.at : null; if (b.textContent !== said.text) b.textContent = said.text; b.style.right = rem(66); b.style.top = rem(L.perch - 17);
@@ -250,7 +250,7 @@ function drawPlay(t, dt) {
     if (dance && on) { mask = dance.mask[q.id]; const w = b?.who?.find((x) => x.id === q.id); if (w && dance.since < len * 0.72) { pose = 'act'; up = Math.sin(Math.min(1, dance.since / (len * 0.72)) * Math.PI) * (w.as === 'usa' ? 26 : 14); } else if (next?.who?.some((x) => x.id === q.id) && dance.since > len * 0.45) pose = 'ready'; else if (dance.energy[q.id] === 0) pose = 'tired'; else if (b?.rest?.[q.id]) { pose = 'ready'; nap = b.rest[q.id]; } else pose = Math.floor(dance.i / 1) % 2 ? 'a' : 'step'; }
     else if (s.over === 'dawn') { pose = Math.floor((t + q.id * 210) / 420) % 2 ? 'act' : 'a'; up = pose === 'act' ? 9 * Math.abs(Math.sin((t + q.id * 210) / 134)) : 0; } else if (s.over === 'late') pose = 'tired'; else if (q.spot === 'line' && !s.invites) pose = 'ready'; if (q.spot === 'line' && v.hop && t - v.hop < 700) up = Math.abs(Math.sin((t - v.hop) / 111)) * 12;
     D.drawGod({ ...q, kind: c.g, pose, mask, lift: up, held: q.held, sel: sel?.god === q.id }, t);
-    if (nap) D.rest(q.x, q.y - 66, nap);
+    if (nap) D.rest(q.x, q.y - 66, nap); else if (on && !dance && !s.over && !q.held && v.canDance && !v.rings.has(q.id)) D.mute(q.x - 27, q.y - 56);
     if (on && !q.held) { const gen = Math.max(1, GODS[c.g].gen + (G.nightOf(s).rule.gen ?? 0) + s.plus); D.pips(q.x, q.y + 3, dance ? dance.energy[q.id] ?? gen : gen, gen); }
   }
   if (plan?.swap && plan.ok) { const h = plan.from; const c = who(plan.swap), to = typeof h === 'number' ? L.seats[h] : null; if (c && to) god(c.g, 'step', to.x, to.y, { a: 0.5, mask: c.mask }); }
@@ -321,4 +321,3 @@ window.__scenes = Object.entries(SCENES).map(([name, x]) => ({ name, note: x.not
 // 道具から見る：状態と、canvas の中の物の場所（画面の px）
 window.__game = { get s() { return s; }, get dance() { return dance; }, get v() { return v; }, get rec() { return rec; }, get L() { return L; }, pos, st, G, set(f) { s = f(s); refresh(true); renderPanel(); crowNext(); platesDom(); }, say: () => (s ? G.nextTask(s).text : '夜をえらぶ') };
 window.__ready = true;
-void [maskArt, num, lift, god];

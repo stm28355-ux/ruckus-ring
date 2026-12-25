@@ -79,8 +79,9 @@ export function nextTask(s) {
   const n = s.ropes.filter((p) => !p.cut).length;
   if (s.over === 'dawn') return { text: 'お日さまが 起きた！', left: 0, at: 'sun' };
   if (s.over) return { text: `しめ縄が あと ${n}本`, left: n, at: 'door' };
+  if (!canDance(s) && s.ring.some(Boolean)) return { text: '赤い席に、だれかを立たせよう', left: n, at: 'start' };
   if (s.invites > 0 && s.ring.filter(Boolean).length < SEATS) return { text: '鳥居の列から、神さまを1人 輪へ', left: n, at: 'line' };
-  if (!canDance(s)) return { text: '太鼓の前の席に、だれかを立たせる', left: n, at: 'start' };
+  if (!canDance(s)) return { text: '赤い席に、だれかを立たせよう', left: n, at: 'start' };
   return { text: '太鼓を打って、踊りをはじめる', left: n, at: 'drum' };
 }
 export { GODS, MASKS, SEATS };

@@ -27,7 +27,7 @@ export function makeDance(s, { onBeat = () => {}, onCut = () => {}, onEnd = () =
     run.silences += quiet; quiet = 0; run.total += b.val; run.groove = b.groove; run.peak = Math.max(run.peak, b.n); run.kinds = Math.max(run.kinds, b.kinds ?? 0); run.best = Math.max(run.best, b.val);
     for (const w of b.who) { n[w.id]++; energy[w.id] = w.left; } const c = Object.values(n); run.cast = c.filter((x) => x).length; run.most = Math.max(...c);
     const before = ring.slice(); onBeat(b, D, before);
-    for (const w of b.who) if (w.as && GODS[w.as].fx === 'cheer') for (const j of [w.seat - 1, w.seat + 1]) { const id = ring[at(j)]; if (id) energy[id] = (energy[id] ?? GODS[s.ring.find((x) => x?.id === id).g].gen) + 1; }
+    for (const w of b.who) if (w.gave) for (const j of [w.seat - 1, w.seat + 1]) { const id = ring[at(j)]; if (id) energy[id] = (energy[id] ?? GODS[s.ring.find((x) => x?.id === id).g].gen) + 1; }
     if (b.gust) { const on = ring.filter((x) => x !== null), m = on.map((id) => mask[id]); on.forEach((id, k) => { mask[id] = m[(k - 1 + m.length) % m.length]; }); }
     for (const i of b.leaps) { const j = at(i + 6); [ring[i], ring[j]] = [ring[j], ring[i]]; }
     check();

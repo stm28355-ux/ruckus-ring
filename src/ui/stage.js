@@ -27,6 +27,12 @@ export function god(id, pose, x, y, { mask = null, flip = false, a = 1, g = st.g
   if (mask) { const [mx, my] = MASK_AT[id][i]; maskArt(mask, X + (flip ? 64 - mx : mx) - 12, Y + my - 12 - R(maskUp), { g }); }
   if (a < 1) g.globalAlpha = 1;
 }
+// その点に、神さまの絵があるか（重なった列で、見えている方を選ぶため）
+let alpha = null;
+export function onArt(id, x, y, px, py) {
+  if (!alpha) { const c = document.createElement('canvas'); c.width = img.gods.width; c.height = img.gods.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img.gods, 0, 0); alpha = g.getImageData(0, 0, c.width, c.height); }
+  const X = R(px - x) + 32, Y = R(py - y) + 62, j = GOD_ROWS.indexOf(id); if (X < 0 || X > 63 || Y < 0 || Y > 63) return false; return alpha.data[((j * 64 + Y) * alpha.width + X) * 4 + 3] > 0;
+}
 export function maskArt(id, x, y, { g = st.g, a = 1 } = {}) { const i = MASK_ROWS.indexOf(id); if (a < 1) g.globalAlpha = a; g.drawImage(img.masks, i * 24, 0, 24, 24, R(x), R(y), 24, 24); if (a < 1) g.globalAlpha = 1; }
 export const maskCss = (id) => { const i = MASK_ROWS.indexOf(id); return `background-image:url(assets/masks.png);background-size:calc(${MASK_ROWS.length * 24}px*var(--s)) calc(24px*var(--s));background-position:calc(${-i * 24}px*var(--s)) 0`; };
 export const partCss = (n) => { const b = PARTS[n]; return `width:calc(${b[2]}px*var(--s));height:calc(${b[3]}px*var(--s));background-image:url(assets/parts.png);background-size:calc(${img.parts.width}px*var(--s)) calc(${img.parts.height}px*var(--s));background-position:calc(${-b[0]}px*var(--s)) calc(${-b[1]}px*var(--s))`; };
