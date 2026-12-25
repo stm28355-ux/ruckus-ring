@@ -43,11 +43,11 @@ const K = { k: INK, w: '#ffffff', y: '#ffd955', o: '#f0861f', r: '#df3a35', b: '
 const I = {
   sum: ['......k.......', '..k..kyk..k...', '..yk.kyk.ky...', '...ykyyyky....', '....yyoyy.....', '.kkkyoooykkk..', 'kyyyooroooyyyk', '.kkkyoooykkk..', '....yyoyy.....', '...ykyyyky....', '..yk.kyk.ky...', '..k..kyk..k...', '......k.......'],
   len: ['', '', '', '.k.........k..', 'kbk........kk.', 'kbbkkkkkkkkkwk', 'kbbbbbbbbbbbbk', 'kbbkkkkkkkkkwk', 'kbk........kk.', '.k.........k..'],
-  peak: ['.....kkkk.....', '....ksssskk...', '....kskksk....', '....kssssk....', '.kkkkkkkkkkkk.', 'kssssk.kssssk.', 'kskksk.kskksk.', 'kssssk.kssssk.', '.kkkkkkkkkkk..', 'krrrrkkrrrrrk.', 'krrrrkkrrrrrk.', '.kkkk..kkkkk..'],
+  peak: ['..kkkkkkkkk...', '..ksssssssk...', '..ksksssksk...', '..ksssssssk...', '..kkkkkkkkk...', '..kwwwwwwwk...', '..kwkwwwkwk...', '..kwwwwwwwk...', '..kkkkkkkkk...', '..krrrrrrrk...', '..krkrrrkrk...', '..krrrrrrrk...', '..kkkkkkkkk...'],
   kind: ['..............', '......kkkkkk..', '.....kwwwwwwk.', '.kkkkkkwwkwwk.', 'krrrrrrkwkwwk.', 'krkrrkrkwwwwk.', 'krkrrkrkwwwwk.', 'krrrrrrkwrrwk.', 'krryyrrkwwwk..', 'krrrrrrkkkk...', '.krkkrk.......', '..kkkk........'],
   hit: ['.......kk.....', '......kyk.....', '.....kyyk.....', '....kyyk......', '...kyyykkkk...', '..kyyyyyyyk...', '...kkkkyyk....', '.....kyyk.....', '....kyyk......', '....kyk.......', '....kk........'],
   cast: ['....kkkkkk....', '..kkggggggkk..', '.kg.......ggk.', '.kg..kk....gk.', 'kg..kssk....gk', 'kg...kk.....gk', 'kg.kk....kk.gk', 'kgkssk..ksskgk', 'kg.kk....kk.gk', '.kg.......ggk.', '..kkggggggkk..', '....kkkkkk....'],
-  most: ['....kkkk......', '..kkssssk.....', '..kskssksk....', '..kssssssk....', '...kskksk.....', '....kkkk......', '..............', '.k..k..k..k...', 'kvkkvkkvkkvk..', 'kvkkvkkvkkvk..', '.k..k..k..k...'],
+  most: ['....kkkkkk....', '..kkbbbbbbkk..', '.kbbkkkkkkbbk.', '.kbk......kbk.', 'kkbkk.kkkk.kk.', 'kbbbbkssssk...', '.kbbkkskksk...', '..kk.kssssk.k.', '.....kkkkk.kbk', '.kk........kbk', '.kbkk....kkbk.', '..kbbbbbbbbk..', '...kkkkkkkk...'],
   last: ['.kk...........', '.kwkkkkkkk....', '.kwrrwwrrwk...', '.kwrrwwrrwk...', '.kwwwrrwwrk...', '.kwwwrrwwrk...', '.kwrrwwrrwk...', '.kwkkkkkkk....', '.kwk..........', '.kwk..........', '.kwk..........', '.kkk..........'],
   hush: ['', '...kkkkkkkk...', '..kwwwwwwwwk..', '.kwwwwwwwwwwk.', '.kwkkwkkwkkwk.', '.kwkkwkkwkkwk.', '.kwwwwwwwwwwk.', '..kwwwwwwwwk..', '...kkwwkkkk...', '....kwk.......', '....kk........'],
   feast: ['', '......kk......', '.....kssk.....', '....kggggk....', '....kggggk....', '...kwwwwwwk...', '...kwkwwkwk...', '..kwwwppwwwk..', '..kkkkkkkkkk..', '.kryrrryrrryk.', '..kkkkkkkkkk..'],
