@@ -6,13 +6,13 @@ import { serve } from './serve.mjs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const server = await serve(5394);
-const conn = await launch({ headless: true, port: 9395, userDataDir: join(tmpdir(), `snd-${Date.now()}`) });
+const server = await serve(5398);
+const conn = await launch({ headless: true, port: 9399, userDataDir: join(tmpdir(), `snd-${Date.now()}`) });
 let bad = 0;
 try {
   const { targetId } = await conn.send('Target.createTarget', { url: 'about:blank' });
   const p = await attach(conn, targetId);
-  await p.send('Page.navigate', { url: 'http://localhost:5394/?test=start' });
+  await p.send('Page.navigate', { url: 'http://localhost:5398/?test=start' });
   for (let i = 0; i < 100 && !(await p.evaluate('window.__ready === true').catch(() => false)); i++) await sleep(100);
   const rows = JSON.parse(await p.evaluate(`(async () => {
     const A = await import('/src/ui/audio.js'); const out = [];

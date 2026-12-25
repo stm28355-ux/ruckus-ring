@@ -2,7 +2,7 @@
 // 1回の番：列から1人むかえる → ならべる・お面をかえる（何度でも） → 踊る（しめ縄が切れる・ごほうび）
 import { rand } from './rng.js';
 import { SEATS, GODS, MASKS } from './cast.js';
-import { NIGHTS, ASKS, TURNS, EXTRA, SHOWN } from './nights.js';
+import { NIGHTS, ASKS, TURNS, EXTRA, SHOWN, GOLD } from './nights.js';
 import { perform } from './show.js';
 
 export const SAVE_VERSION = 1;
@@ -68,7 +68,7 @@ export function dance(s) {
 export const canExtend = (s) => s.over === 'late' && !s.extra;
 export const extend = (s) => (canExtend(s) ? { ...s, over: null, extra: true, turns: s.turns + EXTRA } : s);
 // 日の出のでき（3＝金、2＝朱、1＝くもり）
-export const grade = (s) => (s.over !== 'dawn' ? 0 : s.extra ? 1 : left(s) >= 2 ? 3 : 2);
+export const grade = (s) => (s.over !== 'dawn' ? 0 : s.extra ? 1 : s.turn <= GOLD ? 3 : 2);
 
 // 記録の区切り（切ったしめ縄の数）
 export const SEGMENT = 'しめ縄';

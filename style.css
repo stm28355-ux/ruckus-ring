@@ -30,11 +30,11 @@ body[data-busy] #plates button, body[data-busy] #drum { pointer-events: none; }
 /* 輪の真ん中の立て札 */
 #panel { position: absolute; height: 5rem; padding: .2rem .8rem; background: var(--paper); box-shadow: 0 0 0 .2rem var(--ink), inset 0 0 0 .1rem #fff8e6, inset 0 -.3rem 0 var(--edge); pointer-events: auto; overflow: hidden; }
 #panel[data-kind=none] { visibility: hidden; }
-#panel p { margin: 0; line-height: 1.12rem; white-space: nowrap; }
+#panel p { margin: 0; line-height: 1.12rem; font-size: .98rem; white-space: nowrap; }
 #panel header { display: flex; align-items: center; gap: .3rem; height: 2.2rem; margin-bottom: .1rem; }
 #panel header b { font-size: 1.25rem; white-space: nowrap; }
 #panel .st { display: inline-flex; align-items: center; gap: .1rem; font-size: 1.2rem; white-space: nowrap; }
-.masks { margin-left: auto; display: flex; gap: .1rem; }
+.masks { margin: 0 1.9rem 0 auto; display: flex; gap: .1rem; }
 .masks button { width: 2.5rem; height: 2.3rem; margin-top: .1rem; display: grid; place-items: center; background: #ecd6a6; box-shadow: inset 0 0 0 .1rem #c8a878; }
 .masks button:hover:not(:disabled) { background: #fff; }
 .masks button[aria-pressed=true] { background: #ffd24f; box-shadow: inset 0 0 0 .2rem var(--ink); }
@@ -47,6 +47,8 @@ body[data-busy] #plates button, body[data-busy] #drum { pointer-events: none; }
 .pb.sub { background: #4a56ae; box-shadow: 0 0 0 .1rem var(--ink), inset 0 .1rem 0 #8c9cec, inset 0 -.2rem 0 #2c3278; }
 .pb.sub:hover:not(:disabled) { background: #5c6ac8; }
 #panel .push { margin-left: auto; }
+#panel .fc { position: absolute; right: 3.4rem; bottom: .5rem; height: 1.9rem; padding: 0 .6rem 0 .3rem; display: flex; align-items: center; gap: .2rem; background: #3a2446; color: #fff2c0; font-size: 1.2rem; }
+#panel .fc[data-up="1"] { color: #7cf09c; } #panel .fc[data-up="-1"] { color: #ff9a8c; }
 #panel[data-kind=goal] { text-align: center; }
 #panel[data-kind=goal] b { color: #a8301c; font-size: 1.15rem; }
 #panel[data-kind=goal] p { line-height: 1.95rem; }
@@ -64,6 +66,7 @@ body:not([data-screen=play]) #bubble, #bubble:empty { display: none !important; 
 #title .night { left: 0; right: 0; text-align: center; color: #fff2c0; font-size: 1.5rem; pointer-events: none; text-shadow: 0 .1rem 0 #0f0c26, .1rem 0 0 #0f0c26, 0 -.1rem 0 #0f0c26, -.1rem 0 0 #0f0c26; }
 #title .night small { display: block; font-size: 1.1rem; color: #dcd8ff; }
 #title .goal { left: 0; right: 0; text-align: center; color: #fff4dc; font-size: 1.2rem; pointer-events: none; text-shadow: 0 .1rem 0 #0f0c26, .1rem 0 0 #0f0c26; }
+#title .neu { transform: translateX(-50%); font-size: 1.05rem; padding: 0 .5rem; background: var(--gold); color: var(--ink); box-shadow: 0 0 0 .1rem var(--ink); white-space: nowrap; pointer-events: none; }
 #title .go { transform: translateX(-50%); font-size: 1.3rem; height: 2.8rem; min-width: 13rem; }
 #title .fireb { width: 6rem; height: 6rem; }
 /* 窓：巻物を横に広げる */

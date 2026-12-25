@@ -17,6 +17,7 @@ for (let k = 0; k < 6; k++) parts['fire' + k] = S.fire(k); for (let k = 0; k < 4
 for (let k = 0; k < 7; k++) parts['moon' + k] = moon(k); for (let k = 0; k < 3; k++) parts['badge' + k] = badge(k); parts.title = title(); for (const [set, g] of Object.entries(digits)) for (const [k, p] of Object.entries(g)) parts[`${set}:${k}`] = p; for (const [k, p] of Object.entries(icons)) parts['i:' + k] = p;
 let x = 0, y = 0, rowH = 0; const box = {}, W = 560; for (const [k, p] of Object.entries(parts).sort((a, b) => b[1].h - a[1].h)) { if (x + p.w > W) { x = 0; y += rowH + 1; rowH = 0; } box[k] = [x, y, p.w, p.h]; x += p.w + 1; rowH = Math.max(rowH, p.h); }
 const atlas = new Pix(W, y + rowH); for (const [k, p] of Object.entries(parts)) atlas.blit(p, box[k][0], box[k][1]); savePng('assets/parts.png', atlas);
+{ const ic = new Pix(108, 108); ic.blit(S.sun('up'), 0, 0); savePng('assets/icon.png', ic); }
 for (const k of ['night', 'dawn']) savePng(`assets/bg-${k}.png`, S.backdrop(k));
 writeFileSync('src/gfx/atlas.js', `// art/build.mjs が書く。手で直さない\nexport const GOD_ROWS = ${JSON.stringify(ids)};\nexport const MASK_AT = ${JSON.stringify(at)};\nexport const MASK_ROWS = ${JSON.stringify(ms)};\nexport const PARTS = ${JSON.stringify(box)};\nexport const BG = ${JSON.stringify(S.BG)};\n`);
 const out = process.argv[2]; if (out) { savePng(out + '-parts.png', atlas, 2, 0x4b4a7a); }

@@ -1,21 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GLOSSARY } from '../src/ui/glossary-data.js';
-import { ACTS } from '../src/core/game.js';
-
+import { GODS, MASKS } from '../src/core/cast.js';
+import { ASKS, GIFTS, NIGHTS } from '../src/core/nights.js';
+import { GOD_ROWS, MASK_ROWS, PARTS } from '../src/gfx/atlas.js';
 const items = GLOSSARY.flatMap((g) => g.items);
-
-test('用語集の項目は、図があり、説明は3行まで', () => {
-  for (const it of items) {
-    assert.match(it.fig(), /<(svg|img|canvas)/, it.name);
-    assert.ok(it.text.length >= 1 && it.text.length <= 3, it.name);
-  }
-});
-
-test('先頭は遊びのひとまわり', () => {
-  assert.equal(items[0].id, 'cycle');
-});
-
-test('行動は全部、用語集にある', () => {
-  for (const a of Object.values(ACTS)) assert.ok(items.some((it) => it.name === a.name), a.name);
-});
+test('帖の項目は、名前と、3行までの説明がある', () => { for (const it of items) { assert.ok(it.name); assert.ok(it.text.length >= 1 && it.text.length <= 3, it.name); for (const t of it.text) assert.doesNotMatch(t, /undefined|NaN/); } });
+test('先頭は遊びのひとまわり', () => { assert.equal(items[0].id, 'cycle'); });
+test('神さま・お面・注文・ごほうび・夜は、全部 帖にあって、絵もある', () => { for (const o of [GODS, MASKS, ASKS, GIFTS]) for (const x of Object.values(o)) assert.ok(items.some((it) => it.name === x.name), x.name); for (const n of NIGHTS) assert.ok(items.some((it) => it.name === n.name)); assert.deepEqual([...GOD_ROWS].sort(), Object.keys(GODS).sort()); assert.deepEqual([...MASK_ROWS].sort(), Object.keys(MASKS).sort()); for (const k of [...Object.keys(ASKS), ...Object.keys(GIFTS)]) assert.ok(PARTS[`i:${k}`], k); });

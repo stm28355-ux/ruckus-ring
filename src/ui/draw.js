@@ -83,6 +83,8 @@ export function roll(v, L, t) {
   num(v.fore.groove, rx - 72, y + 29, 'ink', 'right'); part('i:len', rx - 102, y + 27); num(v.fore.peak, rx - 26, y + 29, 'ink', 'right'); part('i:peak', rx - 56, y + 27);
   if (!v.dance && v.up) { const c = v.up > 0 ? '#2fae4c' : '#d8443c'; g.fillStyle = c; for (let k = 0; k < 5; k++) { const w2 = 1 + k * 2, Y = v.up > 0 ? y + 28 + k : y + 36 - k; g.fillRect(R(rx - 10 - k), Y, w2, 1); } }
 }
+// つまんでいる神さまの上に、そこへ置いた時の みこみ
+export function near(x, y, n, up, ok) { const g = st.g, w = numW(n, 'sm') + 30, X = R(Math.min(st.W - w - 4, Math.max(4, x - w / 2))), Y = R(Math.max(2, y)); g.fillStyle = ok ? '#3a2446' : '#6c5c78'; g.fillRect(X, Y, w, 16); g.fillRect(X - 2, Y + 2, w + 4, 12); part('i:sum', X + 2, Y + 1, { a: ok ? 1 : 0.4 }); if (!ok) return; num(n, X + 18, Y + 3); if (up) { g.fillStyle = up > 0 ? '#6cf08c' : '#ff7a6c'; for (let k = 0; k < 4; k++) g.fillRect(X + w - 7 - k, up > 0 ? Y + 5 + k : Y + 10 - k, 1 + k * 2, 1); } }
 // 次に触る所の、はずむ矢じるし
 export function pointer(x, y, t) { const g = st.g, b = R(Math.abs(Math.sin(t / 260)) * 6), Y = y - 12 + b; for (const [c, o] of [['#2b1b33', 2], ['#ffd24f', 0]]) { g.fillStyle = c; for (let k = 0; k < 7 + (o ? 2 : 0); k++) g.fillRect(R(x - (7 - k) - o + (o ? 0 : 0)), R(Y + k - (o ? 1 : 0)), Math.max(1, (7 - k) * 2 + o * 2), 1); g.fillRect(R(x - 3 - o), R(Y - 6 - o + (o ? 1 : 0)), 6 + o * 2, 7); } }
 // ---- 太鼓 ----

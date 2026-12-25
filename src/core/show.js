@@ -29,7 +29,7 @@ export function perform(ring, rule = {}, trace = false) {
         case 'kit': if (heard(i - 2)) push(i, at(i - 2)); else if (heard(i + 2)) push(i, at(i + 2)); break;
         case 'ten': if (heard(i + 6)) push(i, at(i + 6)); break;
         case 'oka': if (!prev.length) push(i, null); break;
-        case 'oni': if (prev.length >= 3) push(i, prev[0]); break;
+        case 'oni': if (prev.length >= 2) push(i, prev[0]); break;
         case 'shi': if (t % 4 === 0) push(i, null); break;
         case 'oki': if (tired) push(i, null); break;
       }
