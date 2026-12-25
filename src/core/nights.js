@@ -30,8 +30,8 @@ export const NIGHTS = [
     ropes: [['len', 9, 'kit'], ['sum', 1000, 'ten'], ['peak', 4, 'shi'], ['most', 6, 'feast'], ['last', 3, 'oka'], ['sum', 9000, 'oki'], ['hush', 2, 'oni'], ['sum', 120000, null]] },
   { id: 'sleepy', name: 'ねむい夜', note: 'みんなの元気が 1つ少ない。', pool: ['jizo', 'fue', 'mai', 'ino', 'neko', 'yama', 'tori', 'binbo', 'fuku'], start: ['jizo', 'fue', 'mai'], masks: ['hyo'], rule: { gen: -1 },
     ropes: [['sum', 150, 'sar'], ['cast', 5, 'kit'], ['len', 10, 'feast'], ['hit', 600, 'ten'], ['hush', 3, 'shi'], ['peak', 6, 'oka'], ['sum', 12000, 'oki'], ['sum', 72000, null]] },
-  { id: 'rain', name: 'にわか雨の夜', note: '1曲が 20拍で おわる。', pool: ['taiko', 'shishi', 'kappa', 'daru', 'kaze', 'usa', 'fuku', 'oni', 'ryu'], start: ['kappa', 'shishi', 'taiko'], masks: ['hyo', 'shi'], rule: { song: 20 },
-    ropes: [['peak', 3, 'sar'], ['sum', 1500, 'kit'], ['hit', 700, 'ten'], ['cast', 9, 'oni'], ['peak', 7, 'guest'], ['last', 4, 'oki'], ['hit', 7000, 'oka'], ['sum', 45000, null]] },
+  { id: 'rain', name: 'にわか雨の夜', note: '1曲が 20拍で おわる。', pool: ['taiko', 'shishi', 'kappa', 'daru', 'kaze', 'usa', 'fuku', 'oni', 'ryu'], start: ['kappa', 'shishi', 'taiko'], masks: ['hyo', 'ten'], rule: { song: 20 },
+    ropes: [['peak', 3, 'sar'], ['sum', 1000, 'kit'], ['hit', 700, 'shi'], ['cast', 9, 'oni'], ['peak', 7, 'guest'], ['last', 4, 'oki'], ['hit', 5000, 'oka'], ['sum', 30000, null]] },
   { id: 'omisoka', name: '大みそか', note: '1曲が 108拍。開けば 初日の出。', pool: ALL, start: ['taiko', 'fue', 'usa'], masks: ['hyo', 'kit'], rule: { song: 108 },
     ropes: [['sum', 400, 'ten'], ['peak', 5, 'sar'], ['len', 26, 'oka'], ['most', 7, 'shi'], ['sum', 20000, 'feast'], ['last', 4, 'oki'], ['hit', 20000, 'oni'], ['sum', 170000, null]] },
 ];
