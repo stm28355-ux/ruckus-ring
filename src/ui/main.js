@@ -173,13 +173,13 @@ function crowNext() {
   said = { text, at: where }; place1();
 }
 function place1() {
-  if (!L || !said) return; const b = $('#bubble'); v.crowTo = { x: st.W - 46, y: L.perch }; v.pointAt = said.text ? said.at : null; if (b.textContent !== said.text) b.textContent = said.text; b.style.right = rem(66); b.style.top = rem(L.perch - 21);
+  if (!L || !said) return; const b = $('#bubble'); v.crowTo = { x: st.W - 46, y: L.perch }; v.pointAt = said.text ? said.at : null; if (b.textContent !== said.text) b.textContent = said.text; b.style.right = rem(66); b.style.top = rem(L.perch - 17);
 }
 
 // ---- 置き場を決める ----
 function relayout() {
   fit($('#cv'), $('#root')); L = layout(st.W, st.H); placer.snap(); const d = L.drum; put($('#drum'), d.x + 6, d.y + 2, 80, 78); put($('#undo'), st.W - 54, d.y - 28);
-  [...$('#side').children].forEach((b, i) => put(b, L.side(i).x - 3, L.side(i).y)); put($('#panel'), L.cx - 194, L.mid - 28, 388, 50); L.plateBox = [...Array(8)].map((_, i) => L.plate(i));
+  [...$('#side').children].forEach((b, i) => put(b, L.side(i).x - 3, L.side(i).y)); put($('#panel'), L.cx - 194, L.panel, 388, 44); L.plateBox = [...Array(8)].map((_, i) => L.plate(i));
   $('#plates').innerHTML = L.plateBox.map((q, i) => `<button data-act="rope:${i}" data-rope="${i}" style="left:${rem(q.x - 1)};top:${rem(q.y)}"></button>`).join(''); if (screen === 'title') titleDom(); place1(); v.crow = { x: v.crowTo?.x ?? 0, y: v.crowTo?.y ?? 0 }; dirty = true;
 }
 function platesDom() { document.querySelectorAll('#plates button').forEach((b, i) => { const p = s.ropes[i]; b.hidden = !!p.cut; b.setAttribute('aria-label', `しめ縄：${ASKS[p.ask].text(p.n)}`); }); }
@@ -247,6 +247,8 @@ function drawPlay(t, dt) {
   }
   if (plan?.swap && plan.ok) { const h = plan.from; const c = who(plan.swap), to = typeof h === 'number' ? L.seats[h] : null; if (c && to) god(c.g, 'step', to.x, to.y, { a: 0.5, mask: c.mask }); }
   if (!told) D.formula(v, L, t); fx.draw(); D.roll(v, L, t); D.drum(v, L, t);
+  // 岩の中から、お日さまの いびき（しめ縄が減るほど、眠りが浅くなる）
+  if (!dance && !s.over && t - (v.snore ?? 0) > 3600) { v.snore = t; const k = cutsOf(s); fx.say(k < 3 ? 'ぐう…' : k < 6 ? 'むにゃ…' : 'んん…？', L.cave.x - 34, L.cave.y - 18, '#ffe9a0', { size: 13, ms: 1900, vy: -12 }); }
   // からす
   if (plan) { const h = pos.get(plan.id); if (h) D.near(h.x, h.y - 78, v.fore.total, v.up, plan.ok && plan.spot !== null); }
   if (v.pointAt && !dance && !s.over && !plan) { const T = { line: [L.line[0].x, L.line[4].y - 66], start: [L.seats[0].x, L.seats[0].y - 40], drum: [L.drum.x + 80, L.drum.y + 4], god: [L.seats[0].x, L.seats[0].y - 66] }[v.pointAt]; if (T) D.pointer(T[0], T[1], t); }

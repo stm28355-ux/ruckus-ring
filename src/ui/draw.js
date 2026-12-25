@@ -46,7 +46,7 @@ export function plates(v, L, t) {
 export function plate(p, q, t, i, v) {
   const g = st.g, hot = p.met, sway = hot ? R(Math.sin(t / 90 + i) * 1.2) : R(Math.sin(t / 900 + i * 1.7) * 0.8), x = q.x + sway, y = q.y;
   if (hot) { g.fillStyle = Math.floor(t / 160) % 2 ? '#fff4a0' : '#ffd24f'; g.fillRect(x - 2, y + 12, 56, 34); g.fillRect(x + 6, y + 6, 40, 8); }
-  if (p.gift) { g.fillStyle = straw[0]; g.fillRect(x + 25, y + 42, 2, 6); if (MASKS[p.gift]) maskArt(p.gift, x + 14, y + 45); else { g.fillStyle = '#2b1b33'; g.fillRect(x + 16, y + 46, 20, 20); g.fillStyle = '#fff4dc'; g.fillRect(x + 17, y + 47, 18, 18); part(`i:${p.gift}`, x + 19, y + 49); } }
+  if (p.gift) { g.fillStyle = straw[0]; g.fillRect(x + 25, y + 41, 2, 5); if (MASKS[p.gift]) maskArt(p.gift, x + 14, y + 43); else { g.fillStyle = '#2b1b33'; g.fillRect(x + 16, y + 46, 20, 20); g.fillStyle = '#fff4dc'; g.fillRect(x + 17, y + 47, 18, 18); part(`i:${p.gift}`, x + 19, y + 49); } }
   part('ema', x, y); part(`i:${p.ask}`, x + 19, y + 13);
   num(p.n, x + 26, y + 28, 'ink', 'center'); const w = 42, k = Math.min(1, p.now); g.fillStyle = '#7a4a24'; g.fillRect(x + 5, y + 39, w, 3); if (k > 0) { g.fillStyle = hot ? '#2fae4c' : '#e8603c'; g.fillRect(x + 5, y + 39, Math.max(1, Math.floor(w * k)), 3); }
   if (v.pointRope === i) frame(x - 3, y - 3, 58, 74, '#fff');
