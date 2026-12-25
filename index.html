@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="小さな神さまを輪にならべて、大さわぎを起こし、岩戸のお日さまを起こす。64×64のドット絵のパズル。">
+<title>どんちき岩戸</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- 画面の顔：夜の岩戸の前の広場が1枚の絵。道具は全部、絵の中の物（列＝鳥居、始める＝大太鼓、みこみ＝巻物、注文＝絵馬） -->
+<body data-screen="title" data-face="夜の岩戸の広場" data-over="">
+<div id="root">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="surface" data-ui="board" aria-label="神さまの輪"></div>
+  <div id="plates" data-on="play"></div>
+  <div id="panel" data-on="play" aria-live="polite"></div>
+  <div id="bubble" data-on="play" aria-live="polite"></div>
+  <button id="drum" data-act="dance" data-on="play" aria-label="太鼓を打つ"></button>
+  <button id="undo" class="ib" data-act="undo" data-on="play" aria-label="1つ戻す"></button>
+  <nav id="side">
+    <button class="ib" data-act="help" aria-label="遊び方"></button>
+    <button class="ib" data-act="book" aria-label="神さま帖"></button>
+    <button class="ib" data-act="settings" aria-label="設定"></button>
+    <button class="ib" data-act="sky" data-on="play" aria-label="夜えらび"></button>
+  </nav>
+  <div id="title" data-on="title"></div>
+  <div id="dialog-root"></div>
+</div>
+<script type="module" src="src/ui/main.js"></script>
+</body>
+</html>
