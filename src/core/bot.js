@@ -13,7 +13,14 @@ export function worth(s, r, look = 'ropes') {
   for (const p of s.ropes) { if (p.cut) continue; const k = Math.min(1, ASKS[p.ask].of(r) / p.n); v += k >= 1 ? 3 : k * 0.6; }
   return v;
 }
+// おなじお面の人：始まりの席のほかは、どれか1つのお面を全員に。どの1つがよいかは、全部くらべる
+function uniform(s, R, P) {
+  const st = starts(s); let best = s, bv = -1;
+  for (const X of s.masks) for (const Y of s.masks) { let t = s; for (const c of people(s)) t = wear(t, c.id, st.includes(seatOf(t, c.id)) ? Y : X); let v = canDance(t) ? worth(t, result(t), P.look) : -1; for (let k = 0; k < 3; k++) { const q = place(t, R.pick(people(t)).id, R.pick(seatsOf(nightOf(s)))); if (!canDance(q)) continue; const w = worth(q, result(q), P.look); if (w > v) { v = w; t = q; } } if (v > bv) { bv = v; best = t; } }
+  return best;
+}
 function tinker(s, R, P) {
+  if (P.uni) return uniform(s, R, P);
   let v = worth(s, result(s), P.look); const free = seatsOf(nightOf(s));
   for (let k = 0; k < P.tries; k++) {
     let t = s; const all = people(s); if (!all.length) return s; const c = R.pick(all);
@@ -39,6 +46,7 @@ export const PLAYERS = {
   まっすぐな人: { tries: 25, greet: 2, look: 'ropes' },
   全部盛りの人: { tries: 25, greet: 2, look: 'sum' },
   '1種類だけの人': { tries: 25, greet: 2, look: 'ropes', masks: false },
+  おなじお面の人: { tries: 1, greet: 2, look: 'ropes', uni: true },
   押すだけの人: { tries: 0, greet: 0, inOrder: true, masks: false },
   やり直す人: { tries: 400, greet: 12, look: 'ropes' },
   手がかりだけの人: { tries: 12, greet: 1, look: 'ropes' },

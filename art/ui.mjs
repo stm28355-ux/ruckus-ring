@@ -44,6 +44,7 @@ const I = {
   sum: ['......k.......', '..k..kyk..k...', '..yk.kyk.ky...', '...ykyyyky....', '....yyoyy.....', '.kkkyoooykkk..', 'kyyyooroooyyyk', '.kkkyoooykkk..', '....yyoyy.....', '...ykyyyky....', '..yk.kyk.ky...', '..k..kyk..k...', '......k.......'],
   len: ['', '', '', '.k.........k..', 'kbk........kk.', 'kbbkkkkkkkkkwk', 'kbbbbbbbbbbbbk', 'kbbkkkkkkkkkwk', 'kbk........kk.', '.k.........k..'],
   peak: ['.....kkkk.....', '....ksssskk...', '....kskksk....', '....kssssk....', '.kkkkkkkkkkkk.', 'kssssk.kssssk.', 'kskksk.kskksk.', 'kssssk.kssssk.', '.kkkkkkkkkkk..', 'krrrrkkrrrrrk.', 'krrrrkkrrrrrk.', '.kkkk..kkkkk..'],
+  kind: ['..............', '......kkkkkk..', '.....kwwwwwwk.', '.kkkkkkwwkwwk.', 'krrrrrrkwkwwk.', 'krkrrkrkwwwwk.', 'krkrrkrkwwwwk.', 'krrrrrrkwrrwk.', 'krryyrrkwwwk..', 'krrrrrrkkkk...', '.krkkrk.......', '..kkkk........'],
   hit: ['.......kk.....', '......kyk.....', '.....kyyk.....', '....kyyk......', '...kyyykkkk...', '..kyyyyyyyk...', '...kkkkyyk....', '.....kyyk.....', '....kyyk......', '....kyk.......', '....kk........'],
   cast: ['....kkkkkk....', '..kkggggggkk..', '.kg.......ggk.', '.kg..kk....gk.', 'kg..kssk....gk', 'kg...kk.....gk', 'kg.kk....kk.gk', 'kgkssk..ksskgk', 'kg.kk....kk.gk', '.kg.......ggk.', '..kkggggggkk..', '....kkkkkk....'],
   most: ['....kkkk......', '..kkssssk.....', '..kskssksk....', '..kssssssk....', '...kskksk.....', '....kkkk......', '..............', '.k..k..k..k...', 'kvkkvkkvkkvk..', 'kvkkvkkvkkvk..', '.k..k..k..k...'],

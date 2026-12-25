@@ -13,7 +13,7 @@ export function perform(ring, rule = {}, trace = false) {
   const st = new Map();
   for (const c of ring) if (c) st.set(c.id, { e: Math.max(1, GODS[c.g].gen + (rule.gen ?? 0) + (c.plus ?? 0)), last: -99, rest: restBase, force: null, snd: GODS[c.g].snd, mask: c.mask, n: 0 });
   const beats = [];
-  let prev = [], prevSum = 0, total = 0, groove = 0, luck = false, tired = false, quiet = 0, best = 0, peak = 0, silences = 0, lastN = 0;
+  let prev = [], prevSum = 0, total = 0, groove = 0, luck = false, tired = false, quiet = 0, best = 0, peak = 0, silences = 0, lastN = 0, most = 0;
   const heard = (i) => prev.includes(at(i));
   for (let t = 1; t <= song; t++) {
     const act = [], by = trace ? [] : null;
@@ -39,7 +39,7 @@ export function perform(ring, rule = {}, trace = false) {
     const calls = new Set(); for (const [id, s] of st) { if (s.force !== null) calls.add(id); s.force = null; }
     if (!act.length) {
       silences++; quiet++;
-      if (trace) beats.push({ t, act: [], sum: 0, n: 0, groove, val: 0 });
+      if (trace) { const rest = {}; for (const [id, s] of st) { const l = s.last + s.rest - t + 1; if (l > 0) rest[id] = l; } beats.push({ t, act: [], rest, sum: 0, n: 0, groove, val: 0 }); }
       let alive = false; for (const c of seat) if (c) { const s = st.get(c.id); if (s.e > 0 && (s.mask === 'oka' || s.mask === 'shi')) alive = true; }
       if (!alive || quiet > 5) { silences -= quiet; break; }
       prev = []; prevSum = 0; tired = false; continue;
@@ -59,7 +59,7 @@ export function perform(ring, rule = {}, trace = false) {
       if (fx === 'echo') v = prevSum; if (fx === 'pack') v = src.snd * act.length; if (fx === 'rise') v = groove * 2;
       const free = calls.has(c.id); // 神さまに鳴らされた時は、元気が減らない
       sum += v; if (!free) s.e--; s.last = t; s.n++; s.rest = s.awake ? 0 : restBase; if (s.e === 0 && !free) tired = true;
-      if (trace) who.push({ seat: i, id: c.id, g: c.g, as: kind, v, left: s.e, free, by: by[act.indexOf(i)] });
+      if (trace) who.push({ seat: i, id: c.id, g: c.g, mask: s.mask, as: kind, v, left: s.e, free, by: by[act.indexOf(i)] });
       const force = (j) => { const q = seat[at(j)]; if (q) st.get(q.id).force = i; };
       if (fx === 'wet') { force(i - 1); force(i + 1); }
       else if (fx === 'bolt') force(i + 6);
@@ -75,9 +75,11 @@ export function perform(ring, rule = {}, trace = false) {
       else if (fx === 'wake') wake = true;
     }
     if (wake) for (let i = 0; i < SEATS; i++) { const c = seat[i]; if (c && st.get(c.id).n === 0) st.get(c.id).force = order[0]; }
-    const val = sum * act.length * groove * (luck ? 2 : 1);
+    const kinds = new Set(order.map((i) => st.get(seat[i].id).mask)).size; // 同じ拍に そろった お面の種類
+    const val = sum * kinds * groove * (luck ? 2 : 1); most = Math.max(most, kinds);
     total += val; lastN = act.length; best = Math.max(best, val); peak = Math.max(peak, act.length);
-    if (trace) beats.push({ t, act: order, who, sum, n: act.length, groove, luck, val, leaps: leaps.slice(), gust });
+    const rest = {}; if (trace) for (const [id, s] of st) { const l = s.last + s.rest - t + 1; if (l > 0 && s.last < t) rest[id] = l; } // 休みの のこり（絵のため）
+    if (trace) beats.push({ t, act: order, rest, who, sum, n: act.length, kinds, groove, luck, val, leaps: leaps.slice(), gust });
     groove += boost; luck = nextLuck;
     prev = order; prevSum = sum;
     if (gust) { // お面が右どなりの神さまへ飛ぶ
@@ -87,5 +89,5 @@ export function perform(ring, rule = {}, trace = false) {
     for (const i of leaps) { const j = at(i + 6); [seat[i], seat[j]] = [seat[j], seat[i]]; }
   }
   const ns = [...st.values()].map((s) => s.n);
-  return { total, groove, peak, best, cast: ns.filter((n) => n > 0).length, most: Math.max(0, ...ns), silences: Math.max(0, silences), last: lastN, beats };
+  return { total, groove, peak, kinds: most, best, cast: ns.filter((n) => n > 0).length, most: Math.max(0, ...ns), silences: Math.max(0, silences), last: lastN, beats };
 }

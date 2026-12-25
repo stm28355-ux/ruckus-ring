@@ -30,12 +30,13 @@ body[data-busy] #plates button, body[data-busy] #drum { pointer-events: none; }
 /* 輪の真ん中の立て札 */
 #panel { position: absolute; height: 4.4rem; padding: .05rem .8rem; background: var(--paper); box-shadow: 0 0 0 .2rem var(--ink), inset 0 0 0 .1rem #fff8e6, inset 0 -.3rem 0 var(--edge); pointer-events: auto; overflow: hidden; }
 #panel[data-kind=none] { visibility: hidden; }
-#panel p { margin: 0; line-height: 1.02rem; font-size: 1rem; white-space: nowrap; }
-#panel header { display: flex; align-items: center; gap: .3rem; height: 2.1rem; }
+#panel p { margin: 0; line-height: 1rem; font-size: 1rem; white-space: nowrap; }
+#panel .g3 { display: flex; align-items: center; gap: .3rem; line-height: 1.42rem; height: 1.42rem; } #panel .g3 b { font-size: 1.05rem; }
+#panel header { display: flex; align-items: center; gap: .3rem; height: 2.3rem; }
 #panel header b { font-size: 1.25rem; white-space: nowrap; }
 #panel .st { display: inline-flex; align-items: center; gap: .1rem; font-size: 1.2rem; white-space: nowrap; }
 .masks { margin: 0 2.6rem 0 auto; display: flex; gap: .1rem; }
-.masks button { width: 2.5rem; height: 2.3rem; margin-top: .1rem; display: grid; place-items: center; background: #ecd6a6; box-shadow: inset 0 0 0 .1rem #c8a878; }
+.masks button { width: 2.5rem; height: 2.3rem; margin-top: 0; display: grid; place-items: center; background: #ecd6a6; box-shadow: inset 0 0 0 .1rem #c8a878; }
 .masks button:hover:not(:disabled) { background: #fff; }
 .masks button[aria-pressed=true] { background: #ffd24f; box-shadow: inset 0 0 0 .2rem var(--ink); }
 .masks button:disabled { background: #d9c7a0; }
@@ -47,7 +48,7 @@ body[data-busy] #plates button, body[data-busy] #drum { pointer-events: none; }
 .pb.sub { background: #4a56ae; box-shadow: 0 0 0 .1rem var(--ink), inset 0 .1rem 0 #8c9cec, inset 0 -.2rem 0 #2c3278; }
 .pb.sub:hover:not(:disabled) { background: #5c6ac8; }
 #panel .push { margin-left: auto; }
-#panel .fc { position: absolute; right: 3.4rem; bottom: .35rem; height: 1.7rem; padding: 0 .6rem 0 .3rem; display: flex; align-items: center; gap: .2rem; background: #3a2446; color: #fff2c0; font-size: 1.2rem; }
+#panel .fc { position: absolute; right: 3.4rem; bottom: .1rem; height: 1.1rem; padding: 0 .6rem 0 .3rem; display: flex; align-items: center; gap: .2rem; background: #3a2446; color: #fff2c0; font-size: 1.1rem; }
 #panel .fc[data-up="1"] { color: #7cf09c; } #panel .fc[data-up="-1"] { color: #ff9a8c; }
 #panel[data-kind=goal] { text-align: center; }
 #panel[data-kind=goal] b { color: #a8301c; font-size: 1.15rem; }
@@ -67,6 +68,7 @@ body:not([data-screen=play]) #bubble, #bubble:empty { display: none !important; 
 #title .night small { display: block; font-size: 1.1rem; color: #dcd8ff; }
 #title .goal { left: 0; right: 0; text-align: center; color: #fff4dc; font-size: 1.2rem; pointer-events: none; text-shadow: 0 .1rem 0 #0f0c26, .1rem 0 0 #0f0c26; }
 #title .neu { transform: translateX(-50%); font-size: 1.05rem; padding: 0 .5rem; background: var(--gold); color: var(--ink); box-shadow: 0 0 0 .1rem var(--ink); white-space: nowrap; pointer-events: none; }
+#title .again { min-width: 8.4rem; }
 #title .go { transform: translateX(-50%); font-size: 1.3rem; height: 2.8rem; min-width: 13rem; }
 #title .fireb { width: 6rem; height: 6rem; }
 /* 窓：巻物を横に広げる */
@@ -108,6 +110,7 @@ body:not([data-screen=play]) #bubble, #bubble:empty { display: none !important; 
 .eq b { color: #a8301c; font-size: 1.5rem; }
 .note { text-align: center; font-size: 1.1rem; margin: .5rem 0 0; }
 .recs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem 2rem; margin-top: .8rem; }
+.recs.tight { gap: .3rem 2rem; margin-top: .4rem; } .recs.tight div { height: 2.15rem; }
 .recs div { display: flex; align-items: center; gap: .6rem; height: 2.6rem; border-bottom: .1rem dashed #b89c78; }
 .recs b { margin-left: auto; font-size: 1.5rem; color: #a8301c; }
 .nights { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: .8rem; padding: .6rem .2rem .3rem; background: #2a2350; color: #fff2d0; text-align: center; }

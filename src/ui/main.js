@@ -2,6 +2,7 @@
 import * as G from '../core/game.js';
 import { GODS, MASKS, SEATS } from '../core/cast.js';
 import { NIGHTS, ASKS, GIFTS, EXTRA, GOLD, fresh } from '../core/nights.js';
+import { REST } from '../core/show.js';
 import { VERSION } from '../version.js';
 import { TEST, SCENE, SCENES, scene, now, loop } from './test.js';
 import { load, save, wipe, loadSettings, saveSettings, loadRecords, saveRecords, addCount, setMax, exportText, importText } from './store.js';
@@ -40,12 +41,12 @@ function go(name) { screen = name; document.body.dataset.screen = name; if (name
 function forecast(t = s) { const r = G.result(t, true); return { ...r, song: undefined }; }
 let baseTotal = 0;
 function refresh(jump = false, t = s) {
-  const f = forecast(t); if (t === s) { v.up = 0; baseTotal = f.total; } else v.up = Math.sign(f.total - baseTotal);
+  const f = forecast(t); if (t === s) { v.up = 0; baseTotal = f.total; v.base = f.beats; v.was = null; } else { v.up = Math.sign(f.total - baseTotal); v.was = v.base; } // was：かえる前の拍（巻物の緑と赤）
   v.fore = f; if (jump) v.foreShown = f.total; v.song = G.nightOf(s).rule.song ?? 64; v.canDance = G.canDance(s);
   v.ropes = s.ropes.map((p) => ({ ...p, met: !p.cut && f.total > 0 && ASKS[p.ask].of(f) >= p.n, now: f.total > 0 ? ASKS[p.ask].of(f) / p.n : 0 }));
   v.rocks = G.nightOf(s).rule.rocks ?? []; v.starts = G.starts(s); v.turnsLeft = G.left(s); v.nightNo = NIGHTS.findIndex((n) => n.id === s.night); v.over = s.over; v.moonAt = Math.min(1, s.turn / 12); dirty = true; fcDom();
 }
-function change(next, what) { if (next === s) return false; past.push(s); s = next; note('盤', what); refresh(); save(s); return true; }
+function change(next, what) { if (next === s) return false; const was = v.base; past.push(s); s = next; note('盤', what); refresh(); v.was = was; save(s); return true; }
 const lift = () => { v.up = 0; };
 
 // ---- 置く・かえる ----
@@ -54,13 +55,14 @@ const near = (p) => { let b = null, bd = 1; L.seats.forEach((q, i) => { const d 
 const seatNo = (spot) => (spot === 'bench' ? null : spot);
 const may = (id, spot) => spot !== null && (spot === 'bench' ? !inLine(id) || s.invites > 0 : !G.isRock(s, spot) && (!inLine(id) || s.invites > 0));
 const moved = (id, spot) => (inLine(id) ? G.invite(s, id, seatNo(spot)) : G.place(s, id, seatNo(spot)));
-function drop(id, spot) { const fresh = inLine(id), c = who(id), was = baseTotal; if (!change(moved(id, spot), `${fresh ? 'むかえる' : '置く'}:${c.g}:${spot}`)) return; select({ god: id }); play(fresh ? 'welcome' : 'put', s.turn); const q = spot === 'bench' ? null : L.seats[spot]; if (q) { fx.dots(q.x, q.y, ['#fff2d0', '#e0b890'], 9, { v: 60, up: 26, wide: 30 }); if (fresh) { fx.say(VOICE_WORD[c.g], q.x, q.y - 66, D.COL[c.g][0]); addCount(rec, 'invite'); } } told(id, was); crowNext(); }
+function drop(id, spot) { const fresh = inLine(id), c = who(id), was = baseTotal; if (!change(moved(id, spot), `${fresh ? 'むかえる' : '置く'}:${c.g}:${spot}`)) return; select({ god: id }); play(fresh ? 'welcome' : 'put', s.turn); const q = spot === 'bench' ? null : L.seats[spot]; if (q) { fx.dots(q.x, q.y, ['#fff2d0', '#e0b890'], 9, { v: 60, up: 26, wide: 30 }); if (fresh) { fx.say(VOICE_WORD[c.g], q.x, q.y - 66, D.COL[c.g][0]); addCount(rec, 'invite'); } } told(id, was); crowNext(); if (spot === 'bench' && fresh) crowSay('席の神さまに 重ねると、入れかわる', 'god'); }
 const told = (id, was) => { const p = pos.get(id), d = v.fore.total - was; rec.seen.move = 1; if (p && d) fx.pop(`${d > 0 ? '+' : '-'}${Math.abs(Math.floor(d)).toLocaleString('en-US')}`, p.hx, p.hy - 74, d > 0 ? 'big' : 'sm', { ms: 900, vy: -16 }); };
 function wearMask(id, m) { const was = G.result(s).total; if (change(G.wear(s, id, m), `お面:${who(id).g}:${m}`)) { rec.seen.mask = 1; play('mask', Object.keys(MASKS).indexOf(m)); const p = pos.get(id); if (p) fx.ring(p.x, p.y - 30, '#fff2b0', 26, 260, 1); told(id, was); renderPanel(); crowNext(); } }
 function undo() { if (!past.length || dance) return; s = past.pop(); note('盤', '戻す'); play('lift'); if (sel?.god && !who(sel.god)) sel = null; refresh(); save(s); renderPanel(); crowNext(); }
 function select(x) { sel = x; news = null; renderPanel(); }
 
 const surface = $('#surface');
+surface.addEventListener('click', (e) => { if (busy()) return; const p = space(e), i = L.seats.findIndex((q, k) => G.isRock(s, k) && Math.abs(p.x - q.x) < 30 && Math.abs(p.y - q.y + 12) < 26); if (i >= 0) crowSay('岩の席には、だれも 立てない', null); });
 const busy = () => !!dance || !!s?.over || screen !== 'play';
 const placer = makePlacer(surface, {
   space,
@@ -76,8 +78,11 @@ const placer = makePlacer(surface, {
 
 // ---- 踊る ----
 const VOICE_WORD = { taiko: 'ドン', fue: 'ピーヒョロ', kappa: 'ポチャ', kami: 'ゴロゴロ', ino: 'ドドド', daru: 'ゴロン', mai: 'シャラン', jizo: 'コツン', usa: 'ピョン', yama: 'ヤッホー', tanu: 'ポンポコ', shishi: 'ガブッ', fuku: 'チャリン', kaze: 'ビュー', neko: 'ニャニャ', binbo: 'チーン', yuki: 'キラッ', oni: 'ドカーン', tori: 'コケコッコー', ryu: 'ゴオー' };
+let endedAt = -1e9, warned = -1; // 踊りの直後の つづけ打ちと、むかえ忘れの1打めは、踊らない（番は戻せないので）
 function doDance() {
-  if (busy() || !G.canDance(s)) return; sel = null; news = null; past = []; rec.seen.dance = 1; play('start'); v.drumHit = 420; fx.shake(3); note('手番', `踊る:${s.turn + 1}:${v.fore.total}`);
+  if (busy() || !G.canDance(s) || performance.now() - endedAt < 600) return;
+  if (s.invites > 0 && G.shownLine(s).length && nextFree() !== 'bench' && warned !== s.turn) { warned = s.turn; play('no'); v.hop = clock; crowSay('まだ 1人 むかえられる。このまま踊るなら、もう1度 太鼓', 'line'); return; }
+  sel = null; news = null; past = []; rec.seen.dance = 1; play('start'); v.drumHit = 420; fx.shake(3); note('手番', `踊る:${s.turn + 1}:${v.fore.total}`);
   const before = s; document.body.dataset.busy = ''; $('#undo').hidden = false;
   dance = makeDance(s, { onBeat: beat, onCut: cutRope, onEnd: (after, dd) => endDance(before, after, dd) }); renderPanel(); crowNext();
 }
@@ -122,7 +127,7 @@ function cutRope(i, p, d) {
   v.ropes[i] = { ...v.ropes[i], cut: 1 };
 }
 function endDance(before, after, d) {
-  s = after; dance = null; delete document.body.dataset.busy; const got = after.last.cut.map((i) => before.ropes[i].gift).filter(Boolean), r = after.last, isBest = r.total > (rec.max.total ?? 0) && before.turn > 0;
+  s = after; dance = null; endedAt = performance.now(); delete document.body.dataset.busy; const got = after.last.cut.map((i) => before.ropes[i].gift).filter(Boolean), r = after.last, isBest = r.total > (rec.max.total ?? 0) && before.turn > 0;
   addCount(rec, 'dance'); addCount(rec, 'rope', after.last.cut.length); setMax(rec, 'total', r.total); setMax(rec, 'groove', r.groove); setMax(rec, 'peak', r.peak); setMax(rec, 'most', r.most); setMax(rec, 'best', r.best);
   for (let i = 0; i < after.last.cut.length; i++) rec.laps.push([cutsOf(before) + i + 1, Math.round((now() - lapStart) / 1000)]); if (rec.laps.length > 400) rec.laps.splice(0, rec.laps.length - 400);
   news = got.length ? { gifts: got } : null; play(isBest ? 'best' : 'end', after.last.cut.length); if (isBest) fx.say('さいこうの さわぎ！', L.cx, L.mid - 44, '#ffd24f', { size: 18, ms: 1500, vy: -8 });
@@ -147,11 +152,12 @@ function renderPanel() {
   else if (s.over === 'late') { kind = 'late'; html = `<div class="row"><b>夜が終わる……</b><span>しめ縄が、あと${left}本</span></div><div class="row">${G.canExtend(s) ? `<button class="pb" data-act="extend">夜をのばす　あと${EXTRA}回</button>` : ''}<button class="pb sub" data-act="night:${s.night}">もう一度</button><button class="pb sub" data-act="sky">夜えらび</button></div>`; }
   else if (c) {
     kind = 'god'; const g = GODS[c.g], line = inLine(c.id), e = Math.max(1, g.gen + (G.nightOf(s).rule.gen ?? 0) + s.plus);
-    const right = line ? `<button class="pb push" data-act="welcome" ${s.invites ? '' : 'disabled'}>${s.invites ? '輪へ むかえる' : 'つぎの番に むかえる'}</button>` : `<span class="masks">${Object.keys(MASKS).map((m, k) => `<button data-act="mask:${m}" aria-label="${MASKS[m].name}" title="${s.masks.includes(m) ? `${MASKS[m].name}：${MASKS[m].when}` : 'まだ持っていないお面'}" aria-pressed="${c.mask === m}" ${s.masks.includes(m) ? '' : 'disabled'}>${maskI(m)}</button>`).join('')}</span>`;
+    const right = line ? `<button class="pb push" data-act="welcome" ${s.invites ? '' : 'disabled'}>${!s.invites ? 'つぎの番に むかえる' : nextFree() === 'bench' ? '畳で まつ' : '輪へ むかえる'}</button>` : `<span class="masks">${Object.keys(MASKS).map((m, k) => `<button data-act="mask:${m}" aria-label="${MASKS[m].name}" title="${s.masks.includes(m) ? `${MASKS[m].name}：${MASKS[m].when}` : 'まだ持っていないお面'}" aria-pressed="${c.mask === m}" ${s.masks.includes(m) ? '' : 'disabled'}>${maskI(m)}</button>`).join('')}</span>`;
     html = `<span class="fc"></span><header><b>${g.name}</b><span class="st">${chip('i:note')}${g.snd}</span><span class="st">${chip('i:heart')}${e}</span>${right}</header><p data-does>${g.does}</p><p data-when>${line ? 'お面は、むかえてから えらべる。' : `<b>${MASKS[c.mask].name}</b>：${MASKS[c.mask].when}`}</p>`;
   } else if (sel?.rope !== undefined) { const p = s.ropes[sel.rope]; kind = 'rope'; html = `<header>${chip(`i:${p.ask}`)}<b>${ASKS[p.ask].text(p.n.toLocaleString('ja-JP'))}</b></header><p>いまの みこみは ${Math.floor(ASKS[p.ask].of(v.fore)).toLocaleString('ja-JP')}${ASKS[p.ask].unit}</p><p>${p.gift ? `ごほうび　<b>${MASKS[p.gift]?.name ?? GIFTS[p.gift].name}</b>：${giftText(p.gift)}` : 'これで、お日さまが起きる。'}</p>`; }
-  else if (news) { kind = 'news'; const g = news.gifts, one = g[g.length - 1]; html = `<header>${g.map((x) => giftHtml(x)).slice(-3).join('')}<span>${MASKS[one] ? 'の お面を もらった' : 'を もらった'}</span></header>${g.slice(-2).map((x) => `<p>${g.length > 1 ? `${MASKS[x]?.name ?? GIFTS[x].name}：` : ''}${giftText(x)}</p>`).join('')}`; }
-  else if (s.turn < 2) { kind = 'goal'; html = `<p><b>${GOAL}</b></p><div class="row">${chip('i:sum')}さわぎ ＝ ${chip('i:note')}音 × ${chip('i:face')}人数 × ${chip('i:beat')}拍</div>`; }
+  else if (news) { kind = 'news'; const g = news.gifts, one = g[g.length - 1]; html = g.length > 2 ? g.slice(-3).map((x) => `<p class="g3">${giftHtml(x)}：${giftText(x)}</p>`).join('') : `<header>${g.map((x) => giftHtml(x)).join('')}<span>${MASKS[one] ? 'の お面を もらった' : 'を もらった'}</span></header>${g.slice(-2).map((x) => `<p>${g.length > 1 ? `${MASKS[x]?.name ?? GIFTS[x].name}：` : ''}${giftText(x)}</p>`).join('')}`; }
+  else if (s.turn && s.turn < 3) { kind = 'goal'; html = `<p><b>1度鳴った神さまは、${G.nightOf(s).rule.rest ?? REST}拍 休む。</b></p><p>休んでいる間を、ほかの神さまで つなごう。</p>`; }
+  else if (!s.turn) { kind = 'goal'; html = `<p><b>${GOAL}</b></p><div class="row">${chip('i:sum')}さわぎ ＝ ${chip('i:note')}音 × ${chip('i:kind')}お面の種類 × ${chip('i:beat')}拍</div>`; }
   else { kind = 'none'; }
   el.dataset.kind = kind; el.innerHTML = html; fcDom();
 }
@@ -168,7 +174,7 @@ function crowNext() {
   if (t.at === 'line') text = s.turn === 0 && ring === 3 ? 'まずは、神さまを1人 ひっぱって、空いた席へ' : s.invites > 1 ? `神さまを、あと${s.invites}人 むかえられる` : '列から、神さまを1人 輪へ むかえよう';
   else if (t.at === 'drum') {
     const hot = v.ropes.filter((p) => p.met).length;
-    if (!rec.seen.dance) text = '太鼓を打つと、踊りが はじまる'; else if (s.masks.length > 1 && !rec.seen.mask) { text = '輪の神さまを押すと、お面を かえられる'; where = 'god'; } else if (!hot && !rec.seen.move && s.turn > 1) { text = '席は、なんどでも かえられる。巻物の数を 見くらべて'; where = 'god'; } else text = hot ? `絵馬が ${hot}まい 光った！　太鼓を打てば 切れる` : '席やお面を かえるか、このまま 太鼓を打つ';
+    if (!rec.seen.dance) text = '太鼓を打つと、踊りが はじまる'; else if (s.masks.length > 1 && !rec.seen.mask) { text = '輪の神さまを押して、お面を かえよう。ちがうお面が そろうと 倍に'; where = 'god'; } else if (!hot && !rec.seen.move && s.turn > 1) { text = '席は、なんどでも かえられる。巻物の数を 見くらべて'; where = 'god'; } else text = hot ? `絵馬が ${hot}まい 光った！　太鼓を打てば 切れる` : '席やお面を かえるか、このまま 太鼓を打つ';
   }
   said = { text, at: where }; place1();
 }
@@ -191,7 +197,7 @@ function titleDom() {
   el.innerHTML = `${NIGHTS.map((x, i) => { const q = moonAt(i); return `<button class="moonb" data-act="moon:${x.id}" aria-label="${x.name}" aria-pressed="${x.id === pick}" style="left:${rem(q.x - 22)};top:${rem(q.y - 21)}" ${i < n ? '' : 'disabled title="前の夜が明けると ひらく"'}></button>`; }).join('')}
     <div class="night" style="top:${rem(my + 24)}">${N.name}<small>${N.note}</small></div>
     <button class="fireb" data-act="light" aria-label="かがり火をつける" style="left:${rem(L.fire.x - 30)};top:${rem(L.fire.y - 52)}"></button>
-    <button class="pb go" data-act="light" style="left:${rem(L.cx)};top:${rem(L.fire.y + 14)}">${on ? `つづきから　あと${G.left(s)}回` : 'かがり火をつける'}</button>
+    <button class="pb go" data-act="light" style="left:${rem(L.cx)};top:${rem(L.fire.y + 14)}">${on ? `つづきから　あと${G.left(s)}回` : 'かがり火をつける'}</button>${on && s.turn ? `<button class="pb sub again" data-act="again" style="left:${rem(L.cx + 78)};top:${rem(L.fire.y + 16)}">はじめから</button>` : ''}
     ${meet(pick).map((g, i) => { const q = L.seats[[3, 9, 4][i]]; return `<div class="neu" style="left:${rem(q.x)};top:${rem(q.y + 6)}">${GODS[g].name}</div>`; }).join('')}
     <div class="goal" style="top:${rem(Math.min(st.H - 26, L.bot + 26))}">${GOAL}</div>`;
 }
@@ -204,7 +210,7 @@ document.addEventListener('click', (e) => {
   if (a === 'dance') doDance(); else if (a === 'fast') { if (dance) dance.rate = 5; } else if (a === 'undo') undo(); else if (a === 'help') { play('scroll'); openHelp(rec); } else if (a === 'book') { play('scroll'); openBook(sel?.god ? who(sel.god).g : null, { rec }); }
   else if (a === 'settings') { play('scroll'); openSettings({ settings, setAudio, saveSettings, getState: () => s, onImport(o) { s = o; persist(); go('play'); refresh(true); renderPanel(); crowNext(); platesDom(); }, onReset() { wipe(); s = null; rec = { counts: {}, max: {}, playSec: 0, laps: [], nights: {}, seen: {}, played: {} }; saveRecords(rec); pick = null; go('title'); } }); }
   else if (a === 'sky') { play('tap'); persist(); pick = null; fx.clear(); v.dawn = 0; if (s?.over === 'dawn') { const i = NIGHTS.findIndex((n) => n.id === s.night); pick = NIGHTS[Math.min(NIGHTS.length - 1, i + 1)].id; } go('title'); }
-  else if (a === 'moon') { play('tap'); pick = x; titleDom(); } else if (a === 'light') light();
+  else if (a === 'moon') { play('tap'); pick = x; titleDom(); } else if (a === 'light') light(); else if (a === 'again') { play('tap'); if (el.dataset.sure) startNight(pick), renderPanel(), crowNext(), platesDom(); else { el.dataset.sure = 1; el.textContent = 'もう1度おす'; } }
   else if (a === 'night') { play('ok'); startNight(x); renderPanel(); crowNext(); platesDom(); } else if (a === 'extend') { play('ok'); s = G.extend(s); past = []; refresh(true); persist(); renderPanel(); crowNext(); }
   else if (a === 'welcome') { if (sel?.god && inLine(sel.god)) drop(sel.god, nextFree()); } else if (a === 'mask') { if (sel?.god) wearMask(sel.god, x); }
   else if (a === 'rope') { play('tap'); select({ rope: Number(x) }); note('盤', `絵馬:${x}`); }
@@ -218,7 +224,8 @@ document.addEventListener('keydown', (e) => {
 addEventListener('resize', relayout);
 
 // ---- 毎フレーム ----
-const home = () => { const m = new Map(); if (!s) return m; const ring = dance ? dance.ring : s.ring.map((c) => c?.id ?? null); ring.forEach((id, i) => { if (id !== null) m.set(id, { ...L.seats[i], spot: i, z: L.seats[i].y }); }); const shift = dance ? 0 : 0; G.shownLine(s).forEach((c, i) => { const q = L.line[i + shift]; m.set(c.id, { x: q.x, y: q.y, spot: 'line', z: q.y - 0.5 }); }); s.bench.forEach((c, i) => { const q = L.bench(i, s.bench.length); m.set(c.id, { x: q.x, y: q.y, spot: 'bench', z: q.y }); }); return m; };
+// 選んだ神さまは、列から1歩 前へ
+const home = () => { const m = new Map(); if (!s) return m; const ring = dance ? dance.ring : s.ring.map((c) => c?.id ?? null); ring.forEach((id, i) => { if (id !== null) m.set(id, { ...L.seats[i], spot: i, z: L.seats[i].y }); }); const shift = dance ? 0 : 0; G.shownLine(s).forEach((c, i) => { const q = L.line[i + shift]; m.set(c.id, { x: q.x + (sel?.god === c.id && !dance ? 18 : 0), y: q.y, spot: 'line', z: q.y - 0.5 }); }); s.bench.forEach((c, i) => { const q = L.bench(i, s.bench.length); m.set(c.id, { x: q.x, y: q.y, spot: 'bench', z: q.y }); }); return m; };
 function linksOf(c, i) {
   if (!c || i < 0) return []; const a = (k) => ((k % SEATS) + SEATS) % SEATS, l = [], In = (k) => l.push({ from: a(k), to: i, kind: 'in' }), Out = (k) => l.push({ from: i, to: a(k), kind: 'out' });
   if (c.mask === 'hyo') { In(i - 1); In(i + 1); } if (c.mask === 'kit') { In(i - 2); In(i + 2); } if (c.mask === 'ten') In(i + 6); if (c.mask === 'sar') In(i - 1);
@@ -230,7 +237,7 @@ function drawPlay(t, dt) {
   if (s.over === 'dawn') v.sunY = Math.min(1, v.sunY + dt / 2600); v.dance = dance; v.selId = sel?.god ?? null; v.ringIds = dance ? dance.ring : s.ring.map((c) => c?.id ?? null);
   const plan = placer.plan; v.spot = plan?.ok && typeof plan.spot === 'number' ? plan.spot : null; v.glowSeats = !!plan || (!dance && !s.over && s.invites > 0 && s.turn < 2); v.urge = !s.invites && !past.length;
   D.scenery(v, L, t); if (s.over === 'dawn') { const q = D.ez(v.sunY); part(Math.floor(t / 420) % 2 ? 'sunUp' : 'sunUp2', L.cx - 54, L.cave.y - 52 - q * (L.cave.y - 34)); }
-  D.plates(v, L, t); D.door(v, L, t); if (!dance && !s.over) D.plates({ ...v, ropes: v.ropes.map((p) => ({ ...p, cut: 1 })) }, L, t);
+  D.ropes(v, L, t); D.door(v, L, t); D.plates(v, L, t);
   part('torii', -8, L.bot - 178); D.floor(v, L, t); const panelOn = $('#panel').dataset.kind !== 'none'; if (!dance && !panelOn) D.bonfire(L, t); else if (dance) { v.fire += dt; }
   part('mat', L.mat.x, L.mat.y); const sc = sel?.god && !dance ? who(sel.god) : null, si = sc ? (plan?.ok && plan.id === sc.id && typeof plan.spot === 'number' ? plan.spot : G.seatOf(s, sc.id)) : -1; if (sc?.mask) D.links(linksOf(sc, si), L, t);
   // 神さま
@@ -239,10 +246,11 @@ function drawPlay(t, dt) {
   list.sort((a, b) => a.z - b.z); const next = dance && dance.i + 1 < dance.r.beats.length ? dance.r.beats[dance.i + 1] : null, b = dance?.beat, len = dance ? beatMs(Math.max(0, dance.i)) : 0;
   let told = false; for (const q of list) {
     if (!told && q.z > L.mid) { told = true; D.formula(v, L, t); }
-    const c = who(q.id); if (!c) continue; const on = typeof q.spot === 'number'; let pose = Math.floor((t + q.id * 170) / 560) % 2 ? 'a' : 'b', up = 0, mask = c.mask ?? null;
-    if (dance && on) { mask = dance.mask[q.id]; const w = b?.who?.find((x) => x.id === q.id); if (w && dance.since < len * 0.72) { pose = 'act'; up = Math.sin(Math.min(1, dance.since / (len * 0.72)) * Math.PI) * (w.as === 'usa' ? 26 : 14); } else if (next?.who?.some((x) => x.id === q.id) && dance.since > len * 0.45) pose = 'ready'; else if (dance.energy[q.id] === 0) pose = 'tired'; else pose = Math.floor(dance.i / 1) % 2 ? 'a' : 'step'; }
-    else if (s.over === 'dawn') { pose = Math.floor((t + q.id * 210) / 420) % 2 ? 'act' : 'a'; up = pose === 'act' ? 9 * Math.abs(Math.sin((t + q.id * 210) / 134)) : 0; } else if (s.over === 'late') pose = 'tired'; else if (q.spot === 'line' && !s.invites) pose = 'ready';
+    const c = who(q.id); if (!c) continue; const on = typeof q.spot === 'number'; let pose = Math.floor((t + q.id * 170) / 560) % 2 ? 'a' : 'b', up = 0, nap = 0, mask = c.mask ?? null;
+    if (dance && on) { mask = dance.mask[q.id]; const w = b?.who?.find((x) => x.id === q.id); if (w && dance.since < len * 0.72) { pose = 'act'; up = Math.sin(Math.min(1, dance.since / (len * 0.72)) * Math.PI) * (w.as === 'usa' ? 26 : 14); } else if (next?.who?.some((x) => x.id === q.id) && dance.since > len * 0.45) pose = 'ready'; else if (dance.energy[q.id] === 0) pose = 'tired'; else if (b?.rest?.[q.id]) { pose = 'ready'; nap = b.rest[q.id]; } else pose = Math.floor(dance.i / 1) % 2 ? 'a' : 'step'; }
+    else if (s.over === 'dawn') { pose = Math.floor((t + q.id * 210) / 420) % 2 ? 'act' : 'a'; up = pose === 'act' ? 9 * Math.abs(Math.sin((t + q.id * 210) / 134)) : 0; } else if (s.over === 'late') pose = 'tired'; else if (q.spot === 'line' && !s.invites) pose = 'ready'; if (q.spot === 'line' && v.hop && t - v.hop < 700) up = Math.abs(Math.sin((t - v.hop) / 111)) * 12;
     D.drawGod({ ...q, kind: c.g, pose, mask, lift: up, held: q.held, sel: sel?.god === q.id }, t);
+    if (nap) D.rest(q.x, q.y - 66, nap);
     if (on && !q.held) { const gen = Math.max(1, GODS[c.g].gen + (G.nightOf(s).rule.gen ?? 0) + s.plus); D.pips(q.x, q.y + 3, dance ? dance.energy[q.id] ?? gen : gen, gen); }
   }
   if (plan?.swap && plan.ok) { const h = plan.from; const c = who(plan.swap), to = typeof h === 'number' ? L.seats[h] : null; if (c && to) god(c.g, 'step', to.x, to.y, { a: 0.5, mask: c.mask }); }
@@ -290,7 +298,7 @@ scene('play', '遊んでいる所', () => { setup('first', 3, FULL.slice(0, 8));
 scene('moved', '席をかえた後', () => { setup('first', 3, FULL.slice(0, 8)); Object.assign(s, cutTo(3, 5)); s.invites = 0; refresh(true); change(G.place(s, 107, 10), 'x'); renderPanel(); crowNext(); });
 scene('full', '輪がいっぱい', () => { setup('first', 3, FULL); Object.assign(s, cutTo(6, 9)); s.invites = 0; s.bench = [{ id: 90, g: 'usa', mask: 'hyo' }, { id: 91, g: 'jizo', mask: 'hyo' }]; refresh(true); renderPanel(); crowNext(); });
 scene('rope', '絵馬を見ている所', () => { setup('omisoka', 8, FULL); s.invites = 0; refresh(true); select({ rope: 7 }); crowNext(); });
-scene('news', 'ごほうび', () => { setup('first', 3, FULL.slice(0, 5)); Object.assign(s, cutTo(2, 3)); refresh(true); news = { gifts: ['kit', 'ten'] }; renderPanel(); crowNext(); });
+scene('news', 'ごほうび', () => { setup('first', 3, FULL.slice(0, 5)); Object.assign(s, cutTo(3, 4)); refresh(true); news = { gifts: ['kit', 'ten', 'sar'] }; renderPanel(); crowNext(); });
 scene('dance', '踊っている所', () => { setup('first', 3, FULL); Object.assign(s, cutTo(4, 8)); s.invites = 0; refresh(true); doDance(); });
 scene('rocks', '岩の夜', () => { startNight('rocks', 4); renderPanel(); crowNext(); platesDom(); });
 scene('late', '夜が終わった所', () => { setup('first', 3, FULL); Object.assign(s, cutTo(6, 12)); s.invites = 1; s.over = 'late'; refresh(true); renderPanel(); crowNext(); });

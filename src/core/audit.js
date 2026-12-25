@@ -20,6 +20,7 @@ export function auditShown() {
     if (n.ropes[7][0] !== 'sum' || n.ropes[7][2]) out.push(`${n.name}：さいごは さわぎ で、ごほうびなし`);
     const rk = n.rule.rocks ?? []; for (const i of n.rule.starts ?? [0]) if (rk.includes(i)) out.push(`${n.name}：始まりの席が岩`);
     for (const g of [...n.pool, ...n.start]) if (!GODS[g]) out.push(`${n.name}：いない神さま ${g}`);
+    const own = new Set([...n.masks, ...n.ropes.map((r) => r[2]).filter((x) => MASKS[x])]).size; for (const [a, x] of n.ropes) if (a === 'kind' && x > own - 1) out.push(`${n.name}：お面が足りない注文`);
     const song = n.rule.song ?? 64; for (const [a, x] of n.ropes) { if (a === 'len' && x > song) out.push(`${n.name}：曲より長い注文`); if ((a === 'peak' || a === 'cast' || a === 'last') && x > SEATS - rk.length) out.push(`${n.name}：席より多い人数`); }
     if (n.name.length > 9 || n.note.length > 24) out.push(`${n.name}：名前か説明が長い`);
   }

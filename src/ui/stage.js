@@ -7,7 +7,7 @@ const load = (n) => new Promise((ok, ng) => { const i = new Image(); i.onload = 
 export const loadArt = () => Promise.all(['gods', 'masks', 'parts', 'bg-night', 'bg-dawn'].map(load));
 export const MIN = [640, 320];
 export function fit(canvas, root) {
-  const vw = innerWidth, vh = innerHeight, rot = vh > vw * 1.05 && vw < 620, w = rot ? vh : vw, h = rot ? vw : vh, dpr = devicePixelRatio || 1;
+  const vw = innerWidth, vh = innerHeight, rot = vh > vw * 1.05 && Math.min(vw, screen.width || vw) < 620, w = rot ? vh : vw, h = rot ? vw : vh, dpr = devicePixelRatio || 1;
   const dev = Math.min(w / MIN[0], h / MIN[1]) * dpr, fl = Math.floor(dev), k = fl >= 1 && fl / dev >= 0.84 ? fl : Math.max(0.5, Math.floor(dev * 4) / 4), s = k / dpr;
   st.s = s; st.rot = rot; st.W = Math.ceil(w / s); st.H = Math.ceil(h / s); st.k = Math.max(1, Math.ceil(k));
   canvas.width = st.W * st.k; canvas.height = st.H * st.k; canvas.style.width = `${st.W * s}px`; canvas.style.height = `${st.H * s}px`; canvas.style.imageRendering = Number.isInteger(k) ? 'pixelated' : 'auto';

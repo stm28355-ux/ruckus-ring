@@ -7,7 +7,7 @@ export const RULES = [
   { id: 'mask', name: '2. ならべる', text: ['お面が「いつ鳴るか」を決める。', '席とお面は、何度でも かえられる'] },
   { id: 'drum', name: '3. 太鼓を打つ', text: ['赤い席から 音がつながる。', '光った絵馬の しめ縄が切れる'] },
 ];
-export const NOTES = [`1度鳴ると ${REST}拍 休む。元気（赤い灯）が なくなると鳴れない。「ただで」鳴れば、元気は減らない。`, `踊れるのは 一夜に ${TURNS}回。たりなければ 1度だけ、あと${EXTRA}回 のばせる。${GOLD}回までに明ければ 金の日の出。`];
+export const NOTES = [`1度鳴ると ${REST}拍 休む。鳴るたびに元気（足もとの赤い灯）が1つ減り、なくなると鳴れない。「ただで」鳴れば減らない。`, `踊れるのは 一夜に ${TURNS}回。たりなければ 1度だけ、あと${EXTRA}回 のばせる。${GOLD}回までに明ければ 金の日の出。`];
 const n = (v) => v.toLocaleString('ja-JP');
 export const GLOSSARY = [
   { cat: 'あそび方', items: RULES },

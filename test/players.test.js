@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { VERSION } from '../src/version.js';
 import { PLAYERS, playNight } from '../src/core/bot.js';
 
-export const WHO = ['まっすぐな人', '全部盛りの人', '1種類だけの人', '押すだけの人', 'やり直す人', '手がかりだけの人', 'はじめての人'];
+export const WHO = ['まっすぐな人', '全部盛りの人', '1種類だけの人', 'おなじお面の人', '押すだけの人', 'やり直す人', '手がかりだけの人', 'はじめての人'];
 
 // 測った値が空の人を返す（空ならよい）
 export function empty(plan) {

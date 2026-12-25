@@ -7,7 +7,7 @@ export const GODS = {
   fue: { name: 'ふえ童', snd: 7, gen: 5, does: '元気が多くて、長くつづく。' },
   kappa: { name: 'かっぱ', snd: 7, gen: 3, fx: 'wet', does: '両どなりを、つぎの拍に ただで鳴らす。' },
   kami: { name: 'かみなり', snd: 12, gen: 3, fx: 'bolt', does: 'まむかいを、つぎの拍に ただで鳴らす。' },
-  ino: { name: 'いのしし', snd: 13, gen: 3, fx: 'dash', does: '矢印の先へ走り、さいしょの神さまを、つぎの拍に ただで鳴らす。' },
+  ino: { name: 'いのしし', snd: 13, gen: 3, fx: 'dash', does: '矢印の先の いちばん近い1人を、つぎの拍に ただで鳴らす。' },
   daru: { name: 'だるま', snd: 2, gen: 4, fx: 'grow', does: '鳴るたびに、自分の音が2倍（512まで）。' },
   mai: { name: 'まいひめ', snd: 2, gen: 2, fx: 'cheer', does: '両どなりの元気を 1つ増やす。' },
   jizo: { name: 'じぞう', snd: 3, gen: 9, does: '音は小さいが、元気がとても多い。' },
