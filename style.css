@@ -110,4 +110,13 @@ body:not([data-screen=play]) #bubble, #bubble:empty { display: none !important; 
 .recs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem 2rem; margin-top: .8rem; }
 .recs div { display: flex; align-items: center; gap: .6rem; height: 2.6rem; border-bottom: .1rem dashed #b89c78; }
 .recs b { margin-left: auto; font-size: 1.5rem; color: #a8301c; }
-.laps { margin-top: .8rem; font-size: 1rem; line-height: 1.5rem; }
+.nights { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: .8rem; padding: .6rem .2rem .3rem; background: #2a2350; color: #fff2d0; text-align: center; }
+.nights div { position: relative; display: grid; justify-items: center; line-height: 1.4rem; font-size: 1rem; }
+.nights .bd { position: absolute; left: calc(50% + .6rem); top: 1.4rem; }
+.nights b { color: #ffd24f; font-size: 1.2rem; }
+.nights small { font-size: 1rem; min-height: 1.4rem; }
+.nights .yet i { opacity: .4; }
+.crowd { display: flex; justify-content: space-around; margin-top: .4rem; padding: .3rem 1rem 0; background: #a37484; overflow: hidden; }
+.crowd span { animation: hop 1.6s steps(8) infinite; }
+@keyframes hop { 0%, 30%, 100% { transform: translateY(0); } 12% { transform: translateY(-.7rem); } }
+.laps { margin-top: .5rem; font-size: 1rem; line-height: 1.5rem; }

@@ -1,7 +1,7 @@
 // どんちき帖（遊び方・神さま・お面・しめ縄・きろく）と、設定。形は、横に広げた巻物。
 import { openDialog, closeDialog, setDialogFace } from './dialog.js';
 import { GODS, MASKS } from '../core/cast.js';
-import { ASKS, GIFTS } from '../core/nights.js';
+import { ASKS, GIFTS, NIGHTS } from '../core/nights.js';
 import { GLOSSARY, RULES, NOTES } from './glossary-data.js';
 import { partCss, maskCss, godCss, god, part, num } from './stage.js';
 import * as fx from './fx.js';
@@ -16,12 +16,13 @@ const TABS = [['help', 'あそび方'], ['god', '神さま'], ['mask', 'お面']
 const G = (id, pose = 'a') => `<i class="pix" style="width:6.4rem;height:6.4rem;${godCss(id, pose)}"></i>`, M = (id) => `<i class="pix" style="width:2.4rem;height:2.4rem;${maskCss(id)}"></i>`;
 const of = (cat, id) => GLOSSARY.find((g) => g.cat === cat).items.find((x) => x.id === id);
 const st2 = (n, v) => `<span class="st">${icon(n)}${v}</span>`;
+const CROWD = (l) => `<div class="crowd">${l.map((g, i) => `<span style="animation-delay:${-i * 0.23}s">${G(g, i % 3 ? 'a' : 'act')}</span>`).join('')}</div>`;
 const VIEW = {
   help: () => `<div class="steps">${RULES.map((r, i) => `<figure><canvas width="170" height="92" data-fig="${i}"></canvas><figcaption><b>${r.name}</b><br>${r.text.join('<br>')}</figcaption></figure>`).join('')}</div><div class="eq">${icon('sum')}さわぎ ＝ ${icon('note')}音の合計 × ${icon('face')}同じ拍の人数 × ${icon('beat')}何拍めか</div><p class="note">つなげるほど、重ねるほど、大きくなる。</p>${NOTES.map((t) => `<p class="note">${t}</p>`).join('')}`,
   god: (id = 'taiko') => { const g = of('神さま', id); return `<div class="grid">${Object.keys(GODS).map((k) => `<button data-act="see:${k}" aria-label="${GODS[k].name}" ${k === id ? 'aria-current="true"' : ''}>${G(k)}</button>`).join('')}</div><div class="info"><figure>${G(id, 'act')}</figure><div><h3>${g.name}　${st2('note', id === 'yama' || id === 'tanu' || id === 'ryu' ? '？' : g.snd)}　${st2('heart', g.gen)}</h3>${g.text.map((t) => `<p>${t}</p>`).join('')}</div></div>`; },
   mask: (id = 'hyo') => { const m = of('お面', id); return `<p class="note">お面は「いつ鳴るか」を決める。しめ縄を切ると もらえる。同じお面を、何人が かぶってもよい。</p><div class="grid few" style="margin-top:.8rem">${Object.keys(MASKS).map((k) => `<button data-act="see:${k}" aria-label="${MASKS[k].name}" ${k === id ? 'aria-current="true"' : ''}><i class="pix" style="width:2.4rem;height:2.4rem;transform:scale(1.8);${maskCss(k)}"></i></button>`).join('')}</div><div class="info"><figure><canvas width="230" height="112" data-mask="${id}" style="width:23rem;height:11.2rem;image-rendering:pixelated;background:#a37484;box-shadow:0 0 0 .1rem #2b1b33"></canvas></figure><div><h3>${m.name}</h3>${m.text.map((t) => `<p>${t}</p>`).join('')}</div></div>`; },
-  rope: () => `<p class="note">絵馬の絵が、注文の種類。下の棒が、いまの並びで どこまで とどくか。</p><div class="recs">${Object.entries(ASKS).map(([k, a]) => `<div>${icon(k)}<span>${a.text('□')}</span></div>`).join('')}${Object.entries(GIFTS).map(([k, a]) => `<div>${icon(k)}<span>${a.name}：${a.does}</span></div>`).join('')}</div>`,
-  rec: (_, { rec }) => { const m = rec.max, c = rec.counts, n = (x) => (x ?? 0).toLocaleString('ja-JP'); return `<div class="recs">${[['sum', 'いちばん大きな さわぎ', n(m.total)], ['hit', '1拍で いちばんの さわぎ', n(m.best)], ['len', 'いちばん長い 踊り', `${n(m.groove)}拍`], ['peak', 'いちどに鳴った 人数', `${n(m.peak)}人`], ['beat', '踊った回数', `${n(c.dance)}回`], ['last', '切った しめ縄', `${n(c.rope)}本`], ['guest', 'むかえた 神さま', `${n(c.invite)}人`], ['star', '明けた夜', `${n(c.dawn)}回`]].map(([i, t, x]) => `<div>${icon(i)}<span>${t}</span><b>${x}</b></div>`).join('')}</div><p class="laps">遊んだ時間　${time(rec.playSec)}</p>`; },
+  rope: () => `<p class="note">絵馬の絵が、注文の種類。下の棒が、いまの並びで どこまで とどくか。</p><div class="recs">${Object.entries(ASKS).map(([k, a]) => `<div>${icon(k)}<span>${a.text('□')}</span></div>`).join('')}${Object.entries(GIFTS).map(([k, a]) => `<div>${icon(k)}<span>${a.name}：${a.does}</span></div>`).join('')}</div>${CROWD(['kappa', 'usa', 'daru', 'mai', 'ino', 'fuku', 'ryu'])}`,
+  rec: (_, { rec }) => { const m = rec.max, c = rec.counts, n = (x) => (x ?? 0).toLocaleString('ja-JP'); return `<div class="recs">${[['sum', 'いちばん大きな さわぎ', n(m.total)], ['hit', '1拍で いちばんの さわぎ', n(m.best)], ['len', 'いちばん長い 踊り', `${n(m.groove)}拍`], ['peak', 'いちどに鳴った 人数', `${n(m.peak)}人`], ['beat', '踊った回数', `${n(c.dance)}回`], ['last', '切った しめ縄', `${n(c.rope)}本`], ['guest', 'むかえた 神さま', `${n(c.invite)}人`], ['star', '明けた夜', `${n(c.dawn)}回`]].map(([i, t, x]) => `<div>${icon(i)}<span>${t}</span><b>${x}</b></div>`).join('')}</div><div class="nights">${NIGHTS.map((x, i) => { const g = rec.nights?.[x.id], p = rec.played?.[x.id], f = rec.fast?.[x.id]; return `<div class="${g ? '' : 'yet'}"><i class="pix" style="${partCss(`moon${i}`)}"></i>${g ? `<i class="pix bd" style="${partCss(`badge${g - 1}`)}"></i>` : ''}<span>${x.name}</span><b>${p ? `${p}回` : '―'}</b><small>${f ? time(f) : ''}</small></div>`; }).join('')}</div><p class="laps">遊んだ時間　${time(rec.playSec)}</p>`; },
 };
 // 図：本物の絵で、3つの場面
 function fig(cv, i, t) {

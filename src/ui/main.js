@@ -19,7 +19,7 @@ import { startPlaylog, note } from './playlog.js';
 
 const $ = (q) => document.querySelector(q), rem = (v) => `${v / 10}rem`;
 const put = (el, x, y, w, h) => { el.style.left = rem(x); el.style.top = rem(y); if (w !== undefined) el.style.width = rem(w); if (h !== undefined) el.style.height = rem(h); };
-let s = load(), rec = loadRecords(), L = null, past = [], sel = null, news = null, dance = null, screen = 'title', pick = null, lapStart = 0, dirty = true;
+let s = load(), rec = loadRecords(), L = null, past = [], sel = null, news = null, dance = null, screen = 'title', pick = null, lapStart = 0, whole = false, dirty = true;
 rec.nights ??= {}; rec.seen ??= {}; rec.played ??= {};
 const settings = loadSettings(); setAudio(settings);
 const GOAL = '夜が明けるまでに、岩戸のしめ縄を8本ぜんぶ切って、お日さまを起こす';
@@ -32,7 +32,7 @@ const openNights = () => { const i = NIGHTS.findIndex((n) => !rec.nights[n.id]);
 const cutsOf = (x) => x.ropes.filter((p) => p.cut).length;
 function persist() { if (s) save(s); saveRecords(rec); }
 function startNight(id, seed = Date.now() % 100000) {
-  s = G.newGame(seed, id); past = []; sel = null; news = null; dance = null; lapStart = now(); fx.clear(); placer.keep([]); note('盤', `始める:${id}:${seed}`);
+  s = G.newGame(seed, id); past = []; sel = null; news = null; dance = null; lapStart = now(); whole = true; fx.clear(); placer.keep([]); note('盤', `始める:${id}:${seed}`);
   addCount(rec, 'night'); v.sunY = 0; v.dawn = 0; v.open = 0; go('play'); refresh(true); persist();
 }
 function go(name) { screen = name; document.body.dataset.screen = name; if (name === 'title') { v.lit = 0; pick = s && !s.over ? s.night : pick ?? NIGHTS[Math.min(openNights(), NIGHTS.length) - 1].id; titleDom(); } dirty = true; }
@@ -127,7 +127,7 @@ function endDance(before, after, d) {
   for (let i = 0; i < after.last.cut.length; i++) rec.laps.push([cutsOf(before) + i + 1, Math.round((now() - lapStart) / 1000)]); if (rec.laps.length > 400) rec.laps.splice(0, rec.laps.length - 400);
   news = got.length ? { gifts: got } : null; play(isBest ? 'best' : 'end', after.last.cut.length); if (isBest) fx.say('さいこうの さわぎ！', L.cx, L.mid - 44, '#ffd24f', { size: 18, ms: 1500, vy: -8 });
   note('手番', `おわり:${r.total}:${r.groove}:${r.peak}:切${after.last.cut.length}`);
-  if (s.over === 'dawn') { const g = G.grade(s); rec.nights[s.night] = Math.max(rec.nights[s.night] ?? 0, g); addCount(rec, 'dawn'); rec.played[s.night] = Math.min(rec.played[s.night] ?? 99, s.turn); news = null; setTimeout(() => play('dawn'), 300); note('夜', `明けた:${s.night}:${s.turn}`); fx.shake(9); }
+  if (s.over === 'dawn') { const g = G.grade(s); rec.nights[s.night] = Math.max(rec.nights[s.night] ?? 0, g); addCount(rec, 'dawn'); rec.played[s.night] = Math.min(rec.played[s.night] ?? 99, s.turn); if (whole) (rec.fast ??= {})[s.night] = Math.min(rec.fast[s.night] ?? 1e9, Math.round((now() - lapStart) / 1000)); news = null; setTimeout(() => play('dawn'), 300); note('夜', `明けた:${s.night}:${s.turn}`); fx.shake(9); }
   else if (s.over) { play('late'); note('夜', `明けない:${s.night}:${cutsOf(s)}`); }
   refresh(true); v.foreShown = v.fore.total; persist(); renderPanel(); crowNext();
 }
@@ -195,7 +195,7 @@ function titleDom() {
     ${meet(pick).map((g, i) => { const q = L.seats[[3, 9, 4][i]]; return `<div class="neu" style="left:${rem(q.x)};top:${rem(q.y + 6)}">${GODS[g].name}</div>`; }).join('')}
     <div class="goal" style="top:${rem(Math.min(st.H - 26, L.bot + 26))}">${GOAL}</div>`;
 }
-function light() { if (v.lit) return; play('fire'); v.lit = 1; const on = s && !s.over && s.night === pick; if (on) { note('盤', `続き:${s.night}:${s.seed}`); lapStart = now(); setTimeout(() => { go('play'); refresh(true); renderPanel(); crowNext(); platesDom(); }, TEST ? 0 : 620); } else setTimeout(() => { startNight(pick); renderPanel(); crowNext(); platesDom(); }, TEST ? 0 : 620); }
+function light() { if (v.lit) return; play('fire'); v.lit = 1; const on = s && !s.over && s.night === pick; if (on) { note('盤', `続き:${s.night}:${s.seed}`); lapStart = now(); whole = false; setTimeout(() => { go('play'); refresh(true); renderPanel(); crowNext(); platesDom(); }, TEST ? 0 : 620); } else setTimeout(() => { startNight(pick); renderPanel(); crowNext(); platesDom(); }, TEST ? 0 : 620); }
 
 // ---- 押した時 ----
 const nextFree = () => { const o = [1, 11, 2, 10, 0, 3, 9, 4, 8, 5, 7, 6]; return o.find((i) => !s.ring[i] && !G.isRock(s, i)) ?? 'bench'; };
@@ -298,7 +298,7 @@ scene('help', '遊び方', () => { startNight('first', 5); renderPanel(); return
 scene('book', '神さま帖', () => { startNight('first', 5); renderPanel(); return () => openBook('kappa', { rec }); });
 scene('masks', 'お面の帖', () => { startNight('first', 5); renderPanel(); return () => openBook(null, { rec, tab: 'mask' }); });
 scene('ropes', '注文の帖', () => { startNight('first', 5); renderPanel(); return () => openBook(null, { rec, tab: 'rope' }); });
-scene('record', '記録', () => { startNight('first', 5); renderPanel(); rec = { counts: { dance: 9999, rope: 9999, dawn: 999, invite: 9999, night: 999 }, max: { total: 888888888, groove: 108, peak: 12, most: 99, best: 88888888 }, playSec: 359999, laps: [[1, 60]], nights: { first: 3 }, seen: {}, played: {} }; return () => openBook(null, { rec, tab: 'rec' }); });
+scene('record', '記録', () => { startNight('first', 5); renderPanel(); rec = { counts: { dance: 9999, rope: 9999, dawn: 999, invite: 9999, night: 999 }, max: { total: 888888888, groove: 108, peak: 12, most: 99, best: 88888888 }, playSec: 359999, laps: [[1, 60]], nights: { first: 3, rocks: 2, twin: 1 }, seen: {}, played: { first: 7, rocks: 11, twin: 15 }, fast: { first: 723, rocks: 1410, twin: 3725 } }; return () => openBook(null, { rec, tab: 'rec' }); });
 scene('settings', '設定', () => { startNight('first', 5); renderPanel(); return () => openSettings({ settings, setAudio, saveSettings, getState: () => s, onImport() {}, onReset() {} }); });
 
 // ---- 始める ----
