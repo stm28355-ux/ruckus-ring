@@ -36,7 +36,7 @@ export function perform(ring, rule = {}, trace = false) {
     }
     // さる：左どなりと同じ拍。つられて何人でもつづく
     for (let more = act.length > 0; more;) { more = false; for (let i = 0; i < SEATS; i++) { const c = seat[i]; if (c && st.get(c.id).mask === 'sar' && !act.includes(i) && act.includes(at(i - 1)) && can(c)) { push(i, at(i - 1)); more = true; } } }
-    for (const s of st.values()) s.force = null;
+    const calls = new Set(); for (const [id, s] of st) { if (s.force !== null) calls.add(id); s.force = null; }
     if (!act.length) {
       silences++; quiet++;
       if (trace) beats.push({ t, act: [], sum: 0, n: 0, groove, val: 0 });
@@ -57,8 +57,9 @@ export function perform(ring, rule = {}, trace = false) {
       const fx = kind && GODS[kind].fx;
       let v = kind ? src.snd : 0;
       if (fx === 'echo') v = prevSum; if (fx === 'pack') v = src.snd * act.length; if (fx === 'rise') v = groove * 2;
-      sum += v; s.e--; s.last = t; s.n++; s.rest = restBase; if (s.e === 0) tired = true;
-      if (trace) who.push({ seat: i, id: c.id, g: c.g, as: kind, v, left: s.e, by: by[act.indexOf(i)] });
+      const free = calls.has(c.id); // 神さまに鳴らされた時は、元気が減らない
+      sum += v; if (!free) s.e--; s.last = t; s.n++; s.rest = s.awake ? 0 : restBase; if (s.e === 0 && !free) tired = true;
+      if (trace) who.push({ seat: i, id: c.id, g: c.g, as: kind, v, left: s.e, free, by: by[act.indexOf(i)] });
       const force = (j) => { const q = seat[at(j)]; if (q) st.get(q.id).force = i; };
       if (fx === 'wet') { force(i - 1); force(i + 1); }
       else if (fx === 'bolt') force(i + 6);
@@ -70,7 +71,7 @@ export function perform(ring, rule = {}, trace = false) {
       else if (fx === 'gust') gust = !gust;
       else if (fx === 'twice') { if (s.n % 2 === 1 && s.e > 0) { s.force = i; s.rest = 0; } }
       else if (fx === 'beat') boost += 3;
-      else if (fx === 'fresh') { for (const j of [i - 1, i + 1]) { const q = seat[at(j)]; if (q) st.get(q.id).rest = 0; } }
+      else if (fx === 'fresh') { for (const j of [i - 1, i + 1]) { const q = seat[at(j)]; if (q) { const z = st.get(q.id); z.rest = 0; z.awake = true; } } }
       else if (fx === 'wake') wake = true;
     }
     if (wake) for (let i = 0; i < SEATS; i++) { const c = seat[i]; if (c && st.get(c.id).n === 0) st.get(c.id).force = order[0]; }

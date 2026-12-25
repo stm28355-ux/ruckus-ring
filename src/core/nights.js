@@ -21,19 +21,19 @@ export const SHOWN = 5;  // 列で見える人数
 // rule：gen 元気の足し引き／rest 休む拍／song 1曲の拍／starts 始まりの席／rocks 立てない席
 export const NIGHTS = [
   { id: 'first', name: 'はじめの夜', note: 'とくべつな決まりは ない。', pool: EASY, start: ['taiko', 'kappa', 'fue'], masks: ['hyo'], rule: {},
-    ropes: [['sum', 150, 'kit'], ['len', 8, 'ten'], ['peak', 3, 'sar'], ['sum', 1200, 'shi'], ['len', 16, 'oka'], ['peak', 6, 'oki'], ['sum', 7000, 'oni'], ['sum', 24000, null]] },
+    ropes: [['sum', 150, 'kit'], ['len', 8, 'ten'], ['peak', 3, 'sar'], ['sum', 1200, 'shi'], ['len', 18, 'oka'], ['peak', 6, 'oki'], ['sum', 9000, 'oni'], ['sum', 45000, null]] },
   { id: 'rocks', name: '岩の夜', note: '輪に岩が2つ。その席には立てない。', pool: ['ino', 'usa', 'jizo', 'mai', 'shishi', 'fue', 'kappa', 'yama', 'tanu'], start: ['fue', 'ino', 'usa'], masks: ['hyo', 'ten'], rule: { rocks: [3, 9] },
-    ropes: [['sum', 200, 'kit'], ['most', 4, 'sar'], ['cast', 6, 'shi'], ['last', 2, 'oka'], ['sum', 2500, 'guest'], ['len', 16, 'oki'], ['hit', 1500, 'oni'], ['sum', 24000, null]] },
+    ropes: [['sum', 300, 'kit'], ['most', 5, 'sar'], ['cast', 6, 'shi'], ['last', 2, 'oka'], ['sum', 4000, 'guest'], ['len', 20, 'oki'], ['hit', 3000, 'oni'], ['sum', 34000, null]] },
   { id: 'twin', name: 'ふたつ太鼓の夜', note: '手前と奥の、2つの席から はじまる。', pool: ['taiko', 'kami', 'daru', 'mai', 'kappa', 'jizo', 'yama', 'neko', 'binbo'], start: ['taiko', 'mai', 'neko'], masks: ['kit'], rule: { starts: [0, 6] },
-    ropes: [['sum', 300, 'hyo'], ['peak', 4, 'ten'], ['len', 12, 'oka'], ['hush', 2, 'shi'], ['cast', 9, 'sar'], ['sum', 6000, 'oki'], ['peak', 7, 'oni'], ['sum', 120000, null]] },
+    ropes: [['sum', 300, 'hyo'], ['peak', 4, 'ten'], ['len', 12, 'oka'], ['hush', 2, 'shi'], ['cast', 9, 'sar'], ['sum', 9000, 'oki'], ['peak', 7, 'oni'], ['sum', 200000, null]] },
   { id: 'snow', name: '雪の夜', note: 'さむくて、鳴ったあと 3拍 休む。', pool: ['jizo', 'fue', 'kami', 'usa', 'daru', 'tanu', 'yuki', 'kaze', 'tori'], start: ['yuki', 'jizo', 'kami'], masks: ['hyo', 'sar'], rule: { rest: 3 },
-    ropes: [['len', 7, 'kit'], ['sum', 500, 'ten'], ['peak', 4, 'shi'], ['most', 5, 'feast'], ['last', 3, 'oka'], ['sum', 4500, 'oki'], ['len', 22, 'oni'], ['sum', 42000, null]] },
+    ropes: [['len', 9, 'kit'], ['sum', 1000, 'ten'], ['peak', 4, 'shi'], ['most', 6, 'feast'], ['last', 3, 'oka'], ['sum', 9000, 'oki'], ['hush', 2, 'oni'], ['sum', 120000, null]] },
   { id: 'sleepy', name: 'ねむい夜', note: 'みんなの元気が 1つ少ない。', pool: ['jizo', 'fue', 'mai', 'ino', 'neko', 'yama', 'tori', 'binbo', 'fuku'], start: ['jizo', 'fue', 'mai'], masks: ['hyo'], rule: { gen: -1 },
-    ropes: [['sum', 150, 'sar'], ['cast', 5, 'kit'], ['len', 10, 'feast'], ['hit', 600, 'ten'], ['hush', 3, 'shi'], ['peak', 6, 'oka'], ['sum', 7000, 'oki'], ['sum', 64000, null]] },
+    ropes: [['sum', 150, 'sar'], ['cast', 5, 'kit'], ['len', 10, 'feast'], ['hit', 600, 'ten'], ['hush', 3, 'shi'], ['peak', 6, 'oka'], ['sum', 12000, 'oki'], ['sum', 72000, null]] },
   { id: 'rain', name: 'にわか雨の夜', note: '1曲が 20拍で おわる。', pool: ['taiko', 'shishi', 'kappa', 'daru', 'kaze', 'usa', 'fuku', 'oni', 'ryu'], start: ['kappa', 'shishi', 'taiko'], masks: ['hyo', 'shi'], rule: { song: 20 },
-    ropes: [['peak', 3, 'sar'], ['sum', 800, 'kit'], ['hit', 500, 'ten'], ['cast', 9, 'oni'], ['peak', 7, 'guest'], ['last', 4, 'oki'], ['hit', 5000, 'oka'], ['sum', 52000, null]] },
+    ropes: [['peak', 3, 'sar'], ['sum', 1500, 'kit'], ['hit', 700, 'ten'], ['cast', 9, 'oni'], ['peak', 7, 'guest'], ['last', 4, 'oki'], ['hit', 7000, 'oka'], ['sum', 45000, null]] },
   { id: 'omisoka', name: '大みそか', note: '1曲が 108拍。開けば 初日の出。', pool: ALL, start: ['taiko', 'fue', 'usa'], masks: ['hyo', 'kit'], rule: { song: 108 },
-    ropes: [['sum', 400, 'ten'], ['peak', 5, 'sar'], ['len', 20, 'oka'], ['most', 6, 'shi'], ['sum', 10000, 'feast'], ['last', 4, 'oki'], ['hit', 7000, 'oni'], ['sum', 108000, null]] },
+    ropes: [['sum', 400, 'ten'], ['peak', 5, 'sar'], ['len', 26, 'oka'], ['most', 7, 'shi'], ['sum', 20000, 'feast'], ['last', 4, 'oki'], ['hit', 20000, 'oni'], ['sum', 170000, null]] },
 ];
 // その夜に はじめて出てくる神さま
 export const fresh = (id) => { const i = NIGHTS.findIndex((n) => n.id === id), old = new Set(NIGHTS.slice(0, i).flatMap((n) => [...n.pool, ...n.start])); return i ? [...new Set([...NIGHTS[i].pool, ...NIGHTS[i].start])].filter((g) => !old.has(g)) : []; };

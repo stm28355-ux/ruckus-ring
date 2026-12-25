@@ -14,6 +14,11 @@ const CASES = {
 };
 for (const [m, [l, id, t]] of Object.entries(CASES)) test(`お面 ${MASKS[m].name}：書いてある時に鳴る`, () => { assert.deepEqual(beatsOf(run(l), id).slice(0, 1), t); assert.deepEqual(beatsOf(run(l.map((x, k) => (k === id - 1 ? [x[0], x[1], 'none'] : x))), id), []); });
 test('お面は8つとも試している', () => { assert.deepEqual(Object.keys(CASES).sort(), Object.keys(MASKS).sort()); });
+test('ただ：神さまに鳴らされた時は、元気が減らない。お面で鳴ると減る', () => {
+  const left = (g, mask) => run([[0, g, 'none'], [1, 'fue', mask]]).beats[1].who.find((w) => w.id === 2).left;
+  assert.equal(left('kappa', 'none'), GODS.fue.gen); assert.equal(left('kappa', 'hyo'), GODS.fue.gen); assert.equal(left('taiko', 'hyo'), GODS.fue.gen - 1);
+  assert.equal(run([[0, 'neko']]).beats[1].who[0].left, GODS.neko.gen - 1); for (const g of Object.keys(GODS)) if (/ただ/.test(GODS[g].does)) assert.ok(['wet', 'bolt', 'dash', 'wake', 'twice'].includes(GODS[g].fx), g);
+});
 const T = GODS.taiko.snd, F = GODS.fue.snd, S = GODS.shishi.snd;
 const val = (l, rule) => run(l, rule);
 const FX = {

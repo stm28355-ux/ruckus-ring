@@ -6,7 +6,7 @@ const at = (i) => ((i % SEATS) + SEATS) % SEATS;
 export const beatMs = (i) => Math.max(95, 360 * 0.94 ** i);
 export function makeDance(s, { onBeat = () => {}, onCut = () => {}, onEnd = () => {} } = {}) {
   const r = result(s, true), after = apply(s), ring = s.ring.map((c) => c?.id ?? null), mask = {}, energy = {}, n = {};
-  for (const b of r.beats) for (const w of b.who ?? []) energy[w.id] ??= w.left + 1; // 始めの元気（とちゅうで増えた分は、鳴った時に直る）
+  for (const b of r.beats) for (const w of b.who ?? []) energy[w.id] ??= w.left + (w.free ? 0 : 1); // 始めの元気（とちゅうで増えた分は、鳴った時に直る）
   for (const c of s.ring) if (c) { mask[c.id] = c.mask; n[c.id] = 0; }
   const run = { total: 0, groove: 0, peak: 0, best: 0, cast: 0, most: 0, silences: 0, last: 0 }, cut = new Set(); let quiet = 0;
   const D = { r, after, ring, mask, energy, run, cut, i: -1, t: 0, wait: 620, rate: 1, beat: null, since: 0, state: 'ready', shown: 0,
