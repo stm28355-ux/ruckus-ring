@@ -48,7 +48,7 @@ body[data-busy] #plates button, body[data-busy] #drum { pointer-events: none; }
 .pb.sub { background: #4a56ae; box-shadow: 0 0 0 .1rem var(--ink), inset 0 .1rem 0 #8c9cec, inset 0 -.2rem 0 #2c3278; }
 .pb.sub:hover:not(:disabled) { background: #5c6ac8; }
 #panel .push { margin-left: auto; }
-#panel .fc { position: absolute; right: 3.4rem; bottom: .1rem; height: 1.1rem; padding: 0 .6rem 0 .3rem; display: flex; align-items: center; gap: .2rem; background: #3a2446; color: #fff2c0; font-size: 1.1rem; }
+#panel .fc { position: absolute; right: 3.4rem; bottom: .1rem; height: 1.1rem; padding: 0 .6rem 0 .3rem; display: flex; align-items: center; gap: .2rem; background: #3a2446; color: #fff2c0; font-size: 1rem; line-height: 1.1rem; }
 #panel .fc[data-up="1"] { color: #7cf09c; } #panel .fc[data-up="-1"] { color: #ff9a8c; }
 #panel[data-kind=goal] { text-align: center; }
 #panel[data-kind=goal] b { color: #a8301c; font-size: 1.15rem; }
@@ -109,6 +109,7 @@ body:not([data-screen=play]) #bubble, #bubble:empty { display: none !important; 
 .eq { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: .7rem 0 0; font-size: 1.3rem; white-space: nowrap; }
 .eq b { color: #a8301c; font-size: 1.5rem; }
 .note { text-align: center; font-size: 1.1rem; margin: .5rem 0 0; }
+.note.tight { margin: .3rem 0 0; }
 .recs { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem 2rem; margin-top: .8rem; }
 .recs.tight { gap: .3rem 2rem; margin-top: .4rem; } .recs.tight div { height: 2.15rem; }
 .recs div { display: flex; align-items: center; gap: .6rem; height: 2.6rem; border-bottom: .1rem dashed #b89c78; }
